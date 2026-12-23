@@ -1,0 +1,9 @@
+2026-12-23T00:24:38.197Z · commentary
+
+I’ll trace where the explicit epsilon loses the most and check which constants can be tightened with the existing arguments.
+
+2026-12-23T00:30:06.044Z · final answer
+
+Saved the calculations in [sol-constants.md](reviews/sol-constants.md). The existing discharging configurations support \(A=433\). The tighter separator gives \(N=243{,}547{,}236\) and \(K=163{,}863\). Keeping the common Cramer denominator removes the factorial and second determinant factor from the width bound.
+
+The report also gives a shorter \(A=1000\) option. The manuscript and Lean files were left untouched.

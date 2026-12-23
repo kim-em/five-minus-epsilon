@@ -1,0 +1,13 @@
+2026-12-23T00:41:19.683Z · commentary
+
+I’ll inspect the separator proof and its dependencies, then coordinate the numerical bounds with the slope work.
+
+2026-12-23T00:45:14.546Z · commentary
+
+The improved separator bound and numerical descent now check in Lean. The descent uses a piecewise-linear estimate that leaves room for the face-weight rounding in the formal separator theorem.
+
+2026-12-23T00:46:55.048Z · final answer
+
+Verified the improved Miller separator and bounded-disc descent in Lean with \(N=133125444\) and \(K=121149\). The axiom audit passed for all six separator declarations checked, using only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The [manuscript draft](proof/sep-draft.tex) and [updated proof notes](proof/simplifications.md:97) include the integer rounding in the separator proof. The main Lean entry points are [the weighted cycle separator](lean/FiveMinus/Miller.lean:99), [the rotation-system step](lean/FiveMinus/MillerDisc.lean:57), and [the bounded-disc descent](lean/FiveMinus/Separator.lean:216).

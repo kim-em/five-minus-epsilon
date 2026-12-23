@@ -1,0 +1,87 @@
+Fable review 2 · 2026-12-21T23:04:05.991Z
+
+Request
+
+Please independently criticize our most promising strategy for GOAL.md, explicit uniform positivity for all loopless planar graphs for real x>=5-epsilon. We especially want to avoid more local lemmas without a route to a complete theorem. Since an earlier review the strategy has materially changed. Current best route: scalar minimal counterexample at t=5-x in (0,10^-260], PEEL gives rigorous positive reductions by charging small repetition costs against one successful peeling branch. ANNULUS gives a protected innermost octagon. BOUNDARY_CHARGE absorbs its boundary and degrees >=180 leaving a strictly positive global deficit >=2/15 of unit demands at unexposed fives against available supply. If we construct simultaneous payments for all these demands we win. ADJACENT_HUBS and SPARSE_SEVENS now discharge some suppliers and localize residual demand near pins, degrees >=8 or adjacent sevens. An experiment on isolated pairs of adjacent sevens is underway, but this risks being another endless case distinction. EDGE_FLUX and RATIO expose barriers to simple rules. See RESULTS.md for alternatives. Please check these claims critically as needed, don't assume our notes correct.
+What would you do to actually FINISH? Rank routes, identify concrete blockers, suggest a bounded decisive experiment with rigorous success condition and informative failure, and try to derive something that changes the global prospects. Especially consider whether the current reduction library and simultaneous charging can ever suffice, and ways to escape the local bookkeeping. Distinguish deductions from speculation. Read only. Please identify your model version if known.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** This was read-only: I ran nothing, replayed no archive, and could not open the Codex log (permission denied), so everything below rests on the repo documents and hand checks.
+
+## Verdict
+
+The chain down to the residual inequality `|D| ≥ 2/15 + Σ_R(s−b)` holds up as far as I could check by hand. The method now used to shrink the residual cannot terminate, though, and the fact the route depends on has never been measured: whether a certificate-free local deficit exists. I would fold the adjacent-sevens work into one bounded experiment (H below) instead of running it as its own case.
+
+## What I checked
+
+- **PEEL:** the repetition identity, the `5^16` majorant and the telescoping are sound.
+- **ANNULUS:** the charge `b−2` is right, given the innermost octagon; it also follows from deduction 1.
+- **BOUNDARY_CHARGE:**
+  - `(4/15)(3q+Σj) − 2 ≥ 2/15` is correct.
+  - The induced-B sector count (at most 9 against at least 12) is correct.
+  - The `X` payment leaves `Q/2 + d/30 − 6`, as claimed.
+  - Supply at a seven can fall to 1/5.
+- **SPARSE_SEVENS:** the payment table at `sparse_sevens.py:213-223` matches the stated rule, and the I/G/A step logic is consistent.
+- **KEMPE:** I re-derived the five pentagon relations from the four-ring relation; they reproduce the `L·P_J` identity.
+- **Not audited:**
+  - the WIDTH8/ANNULUS enumeration
+  - the 555777 certificate
+  - the LONG_TIPS strip branch
+  - the C++ searches
+
+## Four deductions
+
+**1. Disc formula, and what walls can hide.** For a closed disc Δ bounded by a cycle W, let `o_w` be the number of neighbours of w outside Δ. Then
+
+`Σ_{v∈Δ}(6−d(v)) = 6 − Σ_{w∈W}(o_w − 2)`.
+
+Proof: Δ has `3n−3−ℓ` internal edges and `Σo_w` leaving edges. Two consequences:
+
+- RATIO's permanence needs `o_w ≥ 3` on the whole wall, so a sealed region including its wall has charge at most `6−ℓ`. The wall-based immune constructions (RATIO A/B/C, the TWO_STEP traps, the SHARED_SUPPLY shells) are therefore supply-rich. They refute rules, never Hall's condition.
+- A region with positive charge has `Σ(o_w−2) ≤ 5` on every enclosing cycle. Once the interior is gone, almost every wall vertex has degree at most four, so a deficit cannot be shielded from a sweep. PEEL can only fail there because merged blocks do not die within budget.
+
+**2. The RATIO matching test is exactly "finite self-sufficient cluster".** A demand v is excluded if and only if it lies in a finite set A payable by suppliers whose users all lie in A. One direction is RATIO's lemma with `(Y,U)=(A,U_A)`. For the other, take `A = Y∖M_min` and `U_A = U∖N(M_min)`; maximality of `M_min` gives Hall on A. With supply-to-demand ratio `1+σ` and reach two, a ball needs radius about `4/σ`. So the test only works where supply exceeds demand by tens of percent. It can never fire on a balanced sharing chain, for example recipients sitting at exactly 120/120 in `sparse_sevens.py:295-298`. It does not escape bookkeeping; balanced regions need an explicit rule.
+
+**3. Greedy elimination is lossy.** A residual demand can have options in A or G as well as in R, but may only use R, and leftover capacity at A and G is discarded. "D payable from R" can therefore be false in a graph where Hall holds. Unfixable residual deficits near interfaces would then be artefacts.
+
+**4. Clearance classes cannot exhaust.** I, A and G need clear three-, five- and seven-balls. Every non-regular feature keeps a collar in R, and "isolated adjacent pair" adds a class with its own collar. Connected clusters of high vertices form an infinite family. Termination needs a default rule with no clearance hypothesis, or a proof that large clusters are automatically fine. Neither exists.
+
+The "within nine steps of pins, degree ≥8 or adjacent sevens" statement is true but empty against an adversary who puts such features 18 steps apart.
+
+## Blockers
+
+1. **Degrees 12 to 179.** These are retained at cutoff 180, but "intact" needs degrees below twelve. There is no enumeration or generic lemma for anything within three steps of such a hub.
+2. **Pin strip.** The BOUNDARY_CHARGE scheme was only exercised for accounting. Three earlier boundary schemes fell to targeted discs (DISC_BENCH, BOUNDED_DISC, RIM_TEST); this one has not been attacked.
+3. **Weakest certificate tier.** The discharging-era searches stop only when every merged block dies. Deduction 1 says closure is the binding constraint, which is what COVER and ANCHOR endings address. The 206 SPARSE sources and the EDGE_FLUX rows are survivors of pure PEEL only.
+4. **Reducibility is barely measured.** MARGIN ran the cone LP only for ring ≤10 (55 of 82 certified, with at most one new vertex). The other entries only saw a 450-state search.
+5. **The kill test never converged.** Adversary objectives stopped at "some hit" under a heuristic search, with no exact search in the loop and no closed spheres.
+6. **No single ledger.** `H`, demands and "option" change between SHARED_SUPPLY (cutoff 12, fractional demands) and BOUNDARY_CHARGE (cutoff 180, unit demands). Compatibility is argued in prose.
+
+## Routes, ranked
+
+The odds are my judgment, not derived.
+
+1. **One uniform certificate-or-pay engine with one ledger.** Use lazy degree branching and the ring dynamic programme from EDGE_FLUX, with three leaf types: certificate, self-sufficient cluster, rule bound. About 10 to 15% now, perhaps 30% if experiment H comes back empty.
+2. **Strengthen closure.** Add COVER endings to the search, run cone LPs at rings 11 and 12, and take a census of ring five-colourings with zero extension (as for D0006 in RING.md). That census is an exact obstruction to any reserve-type certificate. This becomes the primary route if H produces a persistent survivor.
+3. **Relative comparison at one five** (KEMPE's `ΣP_J ≥ −0.08·S`). It is the only route with no bookkeeping, and there is no method for it. I would give it one bounded numerical probe on graphs of at most 100 vertices, nothing more.
+4. **Paired cone induction.** Lowest; it needs the same unavoidability plus more hypotheses.
+
+## Decisive experiment H: compact deficits without clearance
+
+- **Objects.** A supplier u of degree 7 or 8 whose closed four-ball is strictly interior, away from X, with all degrees in {5,6,7,8}. No independence or isolation hypothesis.
+- **Compact deficit.** A set C of unit fives within two steps of u with `|C| > Σ_{N(C)}(s−b)`. `N(C)` is automatically visible in the ball.
+- **Search.** Branch lazily on degrees outward from u. Prune when a wheel filter fires, when a max-flow bound excludes a deficit in every completion, or when a replayed branch covers all completions. On heuristic misses, run the exact block search of RIM_TEST confined to the ball.
+- **Success (rigorous).** An empty survivor list with a replayable tree. Every component of the max-deficit set has positive deficit, so none lies within two steps of a single such supplier. This subsumes I, A, G and the isolated-pair experiment for compact components. What remains is extended sharing, which needs a rule, plus degree ≥9 and pins.
+- **Failure (informative).** Each survivor is an explicit ball with a deficit and no confined certificate. Escalate only those to radius five and to COVER endings. A persistent survivor shows the 40/4 PEEL library cannot support reach-two Hall, and it is the exact target for route 2. By deduction 1 it can only be protected by supply out of reach, which argues for reach three rather than more cases.
+- **Budget.** Fixed alphabet and radius; report survivors by depth; stop at a node cap.
+
+Three readouts cost almost nothing and should come first:
+
+- List the recipient rows with total exactly 120 and test whether they tile; if none exist, regular regions have uniform slack.
+- Rerun the 206 sources with COVER endings.
+- On the 104 discs, compare max-flow for "D from R" with "D from R plus leftovers" to size the loss in deduction 3.
+
+A complementary global check is closed spheres seeded from tight rows, folded by a half-turn at even-degree vertices, with exact search in the adversary loop. A zero-hit sphere refutes sufficiency outright.
+
+Until H reports, I would not write further stand-alone class lemmas.

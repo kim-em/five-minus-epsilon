@@ -1,0 +1,47 @@
+2026-12-23T00:40:39.102Z · commentary
+
+I’ll read the rewrite goal and trace the current charge definitions before changing the discharging argument.
+
+2026-12-23T00:45:32.897Z · commentary
+
+The payment proof now uses the two exposed flank positions for each exceptional payment and counts unused face corners with multiplicity. I’ve connected those bounds to the sharper visit and link estimates and am checking the assembled Lean proof.
+
+2026-12-23T00:49:32.387Z · final answer
+
+Verified the 106-unit discharge and the resulting \(2.83+m/320\) bound through `localStep_of_flat`. The proof counts unused face corners with multiplicity and integrates the sharper contact and triangular-link bounds. Lean compiled the affected modules, and the audited declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-23T01:08:35.482Z · commentary
+
+I’ll check the geometry port in the temporary Palomar stage with the pinned stock toolchain.
+
+2026-12-23T01:20:11.852Z · commentary
+
+The stock Lean probes pass through triangulation, separator descent, and interior map counting in the temporary stage. I’m checking the remaining modules that connect those results to the critical-disc proof.
+
+2026-12-23T01:24:31.775Z · final answer
+
+Ported and verified the Palomar geometry chain through `LocalComplete` with the pinned stock Lean toolchain. The separator, area bound, and local completeness declarations use only `propext`, `Classical.choice`, and `Quot.sound`. All changes are in the temporary stage. The full Lake build remains under Palomar’s verification.
+
+2026-12-23T01:26:07.980Z · commentary
+
+I’ll check what the existing split lemmas imply about the two middle vertices, then test the proposed corollary in a temporary Lean file.
+
+2026-12-23T01:29:29.043Z · final answer
+
+Verified [SingleSimpler.lean]([scratch]/SingleSimpler.lean) against the main Lean build. The two splits force a forbidden four-cycle of degree-five vertices, strengthening the visit bound from \(T+2H+2\lambda\) to \(2H+2\lambda\). Both corollaries use only the three permitted axioms.
+
+The improvement leaves the final width unchanged. I recommend keeping the synchronized, audited release proof at this stage. Neither workspace was modified.
+
+2026-12-23T01:38:13.247Z · commentary
+
+I’ll check the nightly build failures and port the geometry proofs in the isolated workspace.
+
+2026-12-23T01:41:14.950Z · commentary
+
+The nightly parity lemma now handles trails with distinct endpoints explicitly. I updated the closed-walk proof to discharge that case. The affected separator modules passed the isolated checks, and Lake is rebuilding the downstream targets.
+
+2026-12-23T01:43:24.279Z · final answer
+
+The geometry build passed against Tau Ceti `main-2026-12-21` with stock Lean `4.38.0-rc2`. Lake completed all 10,804 jobs for `FlatFinish`, `SharpTransfer`, `Loopless`, and `Challenge`. The sole geometry change was adapting the closed-walk parity proof in `MillerFundamental.lean` to the new API.
+
+The audited proof declarations use only `propext`, `Classical.choice`, and `Quot.sound`. `Challenge` retains its intentional comparator placeholder. All changes were made in `[scratch]/fm-nightly`.

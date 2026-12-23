@@ -1,0 +1,74 @@
+Fable review 11 · 2026-12-22T16:27:47.337Z
+
+Request
+
+We now have a candidate complete proof of the 5-epsilon theorem. Please critically referee AREA.md, especially the NEW splitting lemma, discharging and final count. Seek any counterexample, invalid step or unstated assumption. Verify conditions of imported lemmas when needed. No need to review the separator and determinant steps beyond AREA.md. This is research on an open problem. Be skeptical but specific. Report concise actionable findings; do not judge by a priori likelihood.
+
+Response
+
+**Verdict:** I found no invalid step, counterexample or unstated assumption that breaks AREA.md. I re-derived the splitting lemma, identity (3), the discharging and the final count by hand, and checked each import against how AREA.md uses it. I ran no code (this session has no shell), and the Codex log was permission-denied, so the certificate is unverified by execution.
+
+## What I re-derived and confirm
+
+**Splitting lemma (AREA.md:84-163)**
+- Identity (2) is exact: d(J) = d(H) − 4, N is additive over faces of J, and the 0.8[j≥4] terms cancel N(H).
+- Enlarged-face bounds hold in every case:
+  - t=0: at least 2 chords, so B ≥ 2; with j≥4, two chords leave a nontriangular face.
+  - t=1, d(F)=2: B ≥ 2.
+  - t=1, d(F)≥3: B ≥ 2.2.
+  - t≥2: B ≥ 2.1+ρt.
+- For h≥2, one strong side gives D(G) ≥ 2.99 − 3ρ + ρm.
+- For h=1, both sides at 2.9 give 3.8 + ρ(m−3). The only escape is t_x=1, d(F_x)=2, which yields exactly restriction 2.
+- x of degree six has degree 4 in M, and an interior five y has degree at most 4, so both are absent from H. The singleton cases then give d(F)=3.
+- H is critical for the same L, has fewer edges, contains u, and is 2-connected, so the two corners at u lie in distinct inner faces.
+
+**Degree count and discharging (AREA.md:165-234)**
+- (3) follows from d = t−3c−l−δ, 2d = t+S−ΣF_i and B−H = Σ_{i≥1}F_i.
+- Gap budgets:
+
+| Face | Budget | Cost |
+|---|---|---|
+| quadrilateral | 1.746 | 1.62 |
+| pentagon | 2.716 | 2.70 |
+
+- The outer walk has at most λ deep visits.
+- Payer budgets:
+
+| Payer | Cost | Budget |
+|---|---|---|
+| unexposed seven | at most 0.94 | 0.97 |
+| unexposed eight | 1.88 | 1.94 |
+| exposed seven | at most 1.41 | 1.94 |
+
+- The "no three consecutive payers" argument and disjointness of the exceptional triples are correct.
+
+**Final count (AREA.md:236-284)**
+- F_1 ≤ 3λ+8H+7Q+4δ+S ≤ 524D.
+- Marks ≤ 1006D, and m ≤ 52300D.
+- The ten-vertex union is induced, its ring positions are interior, and the ring walk is proper.
+
+**Imports, as used**
+- First repetition is a polynomial identity, and every term is a planar test with at most m−1 interior vertices.
+- Extraction and inheritance in CONE_CRITICAL.md hold; glued tests stay below m.
+- In GALLAI.md I checked the two cases AREA needs: the chordless 4-cycle and the diamond via regularity. Both are unconditional.
+- Reading `flat_check.py` and `audit_flat.cpp`: both expand the same double wheel, assert noncrossing chords and unseparated spokes, and invert fine to coarse.
+
+## Text repairs (none affects validity)
+
+1. **AREA.md:104-109.** "Edges there must come from both a and b" should be stated independently of the chosen representative of ux: H has an edge only a supplies and one only b supplies, otherwise re-choosing the representative embeds H in G−v−b or G−v−a. Add the one-line fact that v and x are the only common neighbours of a and b (a 4-cycle a,v,b,w would enclose x or one of y,z).
+2. **AREA.md:56.** Say explicitly that (1) is quantified over all pairs (graph, witness L) on any rim. This is what lets the induction apply to H, which is not a subdisc of G.
+3. **AREA.md:59-65.** The Euler sentence for k≤4 is an abandoned argument; delete it. The triangle and quadrilateral facts are only ever applied to cycles through interior vertices.
+4. **AREA.md:227.** "At six at most one triple fits" is vacuous: every payer is complete at the paying position, so has degree at least seven.
+5. **AREA.md:248-250.** The last F_1 case is empty. Applying the lemma also at position 3 (flanks 2 and 4, opposite five at 1) forces position 3 to be a five with two contacts, contradicting "at least four". The terms 6H+S+5Q can go.
+6. **AREA.md:92.** "At most one of y,z on C" is used only when h=1; say so.
+7. The pentagon margin (2.716 against 2.70) fixes the discount at about 0.784 or more, and the lemma needs it at most about 0.81. Record that window next to the constants.
+
+## Not verified
+
+- **Certificate.** Neither `flat_check.py` nor `audit_flat.cpp` was run. The whole count rests on this one identity at five; run both and record the outputs and a hash of `flat-d2834.json.gz`.
+- **Separator and determinant steps.** I read THEOREM.md only for the interface: A·w(k) ≤ A(k−3), and extracted faces have perimeter below k. Both are consistent.
+
+## Suggested falsification tests
+
+- Extend the exact critical-disc enumeration of CONE_CRITICAL.md to k=9 and 10 and look for a critical disc with m≥2 and d+0.8N<2.9. The combinations to hunt are d=2 with N≤1, d=1 with N≤2, and d=0 with N≤3. One hit kills (1).
+- Put the arithmetic of (2), (3) and the payment table in a short script or Lean file, since several margins are under 3%.

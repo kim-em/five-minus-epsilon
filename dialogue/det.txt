@@ -1,0 +1,63 @@
+2026-12-22T20:59:38.950Z · commentary
+
+I’ll check the determinant argument in `interval.tex` and match it to Mathlib’s Cramer’s rule and determinant bounds.
+
+2026-12-22T21:01:37.178Z · commentary
+
+Lean checks the square-matrix bound. I’ll now use a basis chosen from the rows to prove that the same bound applies to rectangular systems with independent columns.
+
+2026-12-22T21:02:31.514Z · final answer
+
+Proved the Cramer bounds in [Determinant.lean](lean/FiveMinus/Determinant.lean). Every weight has absolute value at most \(R!M^R\), and every positive weight is at least \(1/(R!M^R)\). The rectangular case follows by selecting a nonsingular square row minor.
+
+`lake build FiveMinus.Determinant` passed without warnings.
+
+2026-12-22T21:05:03.373Z · commentary
+
+I’ll check the density interface and show how the Euler edge bound gives both sparsity and a nonadjacent pair among five neighbors.
+
+2026-12-22T21:06:50.459Z · final answer
+
+Implemented `EulerBound`, `sparse_of_euler`, and `missing_pair` in [Euler.lean](lean/FiveMinus/Euler.lean). Both results follow from the assumed Euler bound. `lake build FiveMinus.Euler` passed without warnings.
+
+2026-12-22T21:34:11.128Z · commentary
+
+I’ll look for a route from the continuous-arc drawing definition to the Euler bound, and check which separation and planar-graph results are already available in Lean.
+
+2026-12-22T21:42:00.737Z · commentary
+
+The trace module now builds. It realizes a simple graph walk as an injective path and turns an edge plus an alternate walk into a Jordan curve. I’ll use that curve to count the faces joined by deleting the edge.
+
+2026-12-22T21:50:16.003Z · commentary
+
+`FiveMinus.eulerBound` now builds from the continuous drawing definition. I’m extending the face-counting argument to the exact Euler identity for connected drawings.
+
+2026-12-22T22:05:41.564Z · commentary
+
+Exact Euler now builds. The insertion proof constructs the new arc from the two radial neighborhoods and a simple path inside the face. I’m checking the endpoint and frontier lemmas needed to apply it to maximal planar graphs.
+
+2026-12-22T22:14:37.856Z · commentary
+
+The radial insertion theorem and its maximal-planarity corollary now build. The remaining check is full-edge frontier propagation for bridges, which the connectivity proof uses to turn a shortest segment between components into an addable edge.
+
+2026-12-22T22:27:37.262Z · final answer
+
+Proved the Euler edge bound for continuous-arc drawings and the exact Euler identity for connected drawings. [EulerProof.lean](lean/FiveMinus/EulerProof.lean) · [EulerProofExact.lean](lean/FiveMinus/EulerProofExact.lean)
+
+For the sphere assembly, proved radial edge insertion, connectivity of maximal planar graphs, and whole-edge frontier propagation, including bridges. The face bound supplied by the assembly now gives exactly three incident edges per face, excludes bridges, and yields \(3|F|=2|E|\). [EulerProofConnected.lean](lean/FiveMinus/EulerProofConnected.lean) · [EulerProofTriangles.lean](lean/FiveMinus/EulerProofTriangles.lean)
+
+The modules build without warnings. The audited theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T22:28:00.171Z · commentary
+
+I’ll inspect `Book.Frame` and the flat-certificate definitions, then coordinate the chord and star construction with the path work.
+
+2026-12-22T22:41:04.531Z · commentary
+
+The book construction now splits the pivot so the star and the existing chords can share its position on the spine. I’m checking that construction in Lean and proving that walks with alternating terminals must intersect.
+
+2026-12-22T23:51:23.773Z · final answer
+
+The flat-wheel geometry builds, including the complete 14-terminal face walk, repeated-contact collar, and exact internal and external incidences. The concrete witness theorem derives exclusion from the certificate rows.
+
+The patch-count bridge and all component-label and contact-mask checks build. The remaining integration uses support’s late numerical replay and cone’s final certificate assembly. The geometry and count audit found only standard Lean axioms.

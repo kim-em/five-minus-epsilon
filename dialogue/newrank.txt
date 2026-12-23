@@ -1,0 +1,21 @@
+2026-12-23T00:41:37.492Z · commentary
+
+I’ll read the rewrite plan and existing Lean definitions, then formalize the shorter arc rank bound and the width rounding step.
+
+2026-12-23T00:44:25.178Z · commentary
+
+Lean has checked the symbolic comparison with the rounded width. The ternary encoding also checks, and I’m finishing the endpoint refinement that gives the slightly stronger count for rims of length at least three.
+
+2026-12-23T00:45:53.838Z · final answer
+
+Implemented and checked the shortened-arc rank bounds \(3^{k-1}\) and \(4\cdot3^{k-3}\), the symbolic comparison with the rounded headline width, and the comparison with `integerWidth`.
+
+All four declarations were compiled and audited. They depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-23T01:04:48.909Z · commentary
+
+I’ll audit the rewritten manuscript against its quantitative claims and Lean declarations.
+
+2026-12-23T01:08:03.886Z · final answer
+
+Saved the [mathematical referee report](reviews/sol-math-rewrite.md). The separator estimates, rank bound, determinant transfer, and exact width check out. The report identifies two places to make the proof explicit: how to cut when the separator passes through the cap, and why half a unit of reserve remains at the closed endpoint. It also records the historical source checks. Manuscript and Lean sources were untouched.

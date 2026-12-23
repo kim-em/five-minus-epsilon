@@ -1,0 +1,87 @@
+Fable review 3 · 2026-12-22T01:19:34.335Z
+
+Request
+
+Please review as Claude Fable 5.2. We seek a complete proof of GOAL.md, uniform P_G(x)>0 on x≥5−ε. Please read PEEL.md and RETURN_SURPLUS.md especially, SPLIT_OBSTRUCTIONS.md, GUARDED_ROWS.md as useful. Our best route is now scalar induction directly on the whole sphere. A minimum counterexample has 12 more unit fives than d−6 supplies. Distant fives can be paid via corners. Every other five shares nearby high neighbours directly or through sixes. Pool some large incidences, return surpluses locally. The explicit rule passes 357 filtered spheres and 26 obstruction examples. We need prove every residual shortfall forces a bounded reduction, including arbitrary degrees and non-simple outer rings. Previous reviews predate this route.
+An alternative idea uses a minimal deficient set M with integral supplies and unit port capacities per incident edge. Direct five, distant corner, and at sixes opposite five plus one consistently oriented exterior five tip across a six-six link edge. Hence every port has at most two users and doubles are adjacent. Deleting L nonempty from M saves ≤|L|−1. Non-overloaded suppliers therefore yield a forest of double ports on M. Contracting trees leaves one demand per block and overloaded suppliers have at most five unused positions. Is there a route from this to closure or is it a distraction?
+Criticize the strategy. Identify missing steps, try to break the rule, and propose ranked routes to a COMPLETE theorem. Especially seek a way to obtain finite checkable coverage or a genuinely different proof. Give a decisive feasible experiment with stopping criteria. Avoid minor lemmas with no plan. Read only. State model and scope.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only: I ran nothing and changed nothing, and the Codex log was not readable from this session (permission denied). Everything below rests on the repo notes, `two_rounds.py`, `split_obstructions.py`, `guarded_rows.py` and hand checks.
+
+## Verdict
+
+The bookkeeping in RETURN_SURPLUS is sound, but the open step ("a witness of (1) forces a reduction") is the whole theorem, and the evidence for it is much weaker than "357 spheres and 26 examples" suggests. The one-round return is the first term of an exact flow computation and should fall to the next obstruction from your own generator. The minimal deficient set is the right exact object, but its forest and block theory is not a route to closure. The question that decides everything is whether reduction-free regions carry uniform slack, and that has still not been measured.
+
+## What I checked by hand
+
+- **Share table:** 4/9, 10/13, 1, 25/16, 5/2 are correct, as are N ≤ d + s/2 and the 11-account bound.
+- **Witness (1):** it is a necessary witness; there are in fact at least 12 of them, with total shortfall at least 60 fifths.
+- **Alternative idea:** every structural claim you list is correct (at most two users per port, adjacent doubles, forest at non-overloaded suppliers, one demand per contracted tree, at most five unused positions).
+
+## Criticism of the rule
+
+1. **The filtered test has almost no power.** `two_rounds.py:118-130` counts only unsuppressed fives as users: 8,250 of 101,473, about 8%. With supply at roughly twelve times demand, 83 fives still start short and 72 finish at exactly zero. What the pass shows is "every unfiltered witness has a reducible five inside its determining ball". With 92% of fives reducible, that is true for almost any rule.
+
+2. **One-round return fails on chains of length two (prediction, untested).** Take example B and replace the outer five x's distance-two alternatives by two sevens: one with a single further user, one with two, those users being rich fives next to nines.
+   - Then x holds 5/2 + 5/2 + 5/3, so t_x = 5/3 and c_x = 2/3.
+   - The centre ends at −5/2 + 5/3 = −5/6, although an exact flow exists (centre takes the shared seven, x takes the first new seven).
+   - If sevens break permanence, eights with three and four further users give −1/2.
+   - This is the CROWDED_RING failure one step removed. Fixing it with a second round invites length three.
+
+3. **The 26 examples exclude only the weakest ending.** `guarded_rows.py:107-113` requires every merged block to die. ANCHOR endings (merged vertex survives at arbitrary degree) and COVER endings (terminals survive, outputs combined) are valid in the same scalar setting and are not searched. The walls that make these planes immune are exactly what those endings treat as terminals. The rule may have been fitted to patches that are reducible.
+
+4. **The rule cannot be enumerated as stated.**
+   - It needs strict sign tests on users several hops away, so partial information gives no bound and lazy branching cannot prune.
+   - Its determining ball reaches about 16 graph steps. Cycles of that length are beyond ANNULUS and COLLAR, so non-simple rings are uncontrolled at that radius.
+
+5. **Zero slack is easy to realise.** Take wall rows of eights, and between consecutive walls two rows alternating 5,6, each eight seeing 6,5,6 on each side. This is flat. Every five has exactly five accounts, every eight ten users, all shares are one fifth, and t_v = 0 everywhere. Whether it is library-free is untested. From my hand trace of two of the five first mergers at a five, the merged vertex sticks at degree five; a second merger at a stripped wall vertex looks able to finish inside 40 vertices, but I did not verify it. If such a pattern survives, no bounded rule has any margin. If none does, the theorem is local.
+
+## The minimal deficient set
+
+Keep it as the definition and as an oracle; do not build its structure theory.
+
+- **Vacuous where it matters.** A seven is overloaded as soon as two ports are used, an eight at three. The "five unused positions" bound only bites at large degree.
+- **No bounded contradictory piece.** After contraction, blocks and overloaded suppliers form a critical system of unbounded size. Euler's 12 appears only as over-subscription of that incidence graph, which long cycles can realise. This is the fifth time a minimal maximiser has yielded bounded trees and no closure (RATIO, GLOBAL_REVIEW_PLAN, DEMAND_CORE, PENALIZED_CUT, NONFIVE_CUT).
+- **Check first:** exact flow in the port graph on the 26 examples. Unit ports and one-sided tips remove options; a deficient set in a reduction-free plane kills the model.
+- **One thing worth keeping** is this lemma, which extends RATIO's by allowing outside users. Let Y be demands, U suppliers, and o_u the number of users of u outside Y. If Y can be served from U with loads at most cap(u) − o_u, then Y misses M.
+  - *Proof.* Replace any maximum flow on Y by the local one; outside users draw at most one unit each, so it stays feasible and maximum. The first supplier of Y reached in the residual graph would be saturated, so each of its outside users draws its whole unit there and is unreachable except through it.
+  - The certificate is local, monotone, existential and safe under overlap. It disposes of A, B, C and of chains that end inside the ball.
+- **One concrete sub-target:** window certificates with the hub as a terminal (as in the BOUNDARY_CHARGE strip) would show overloaded suppliers have bounded degree.
+
+## Routes to a complete theorem, ranked
+
+1. **Hit-or-exonerated at radius at most 3.** For every five v, prove that B_3(v) contains either a replayed reduction or an exonerating pair (Y,U) as in the lemma.
+   - Leaves of a lazy degree-branching tree: reduction, exoneration, split.
+   - Large degrees are symbolic terminals with a port bound on users.
+   - At radius 3, coincidences are tiny fillings or necks of length at most 7, which ANNULUS already controls.
+   - This is viable only if the experiment below says "go".
+2. **Strengthen the library with terminals.** Run ANCHOR and COVER endings, then cone LPs with high vertices as unrestricted terminals, on the 26 cores and the 72 tight rows. Terminals carry no degree and may coincide, so this is the only formalism that makes arbitrary degrees and non-simple rings free. It is needed under either outcome.
+3. **Size-free closing (a different proof, long shot).** For a fixed first merger the maximal deletion set is canonical: the branch succeeds exactly when the merged vertex lies outside the 5-core of (T−v)/(A=C).
+   - This makes one-merger misses exact today, with no fuel limit.
+   - If the FIVE_PATH debt comparison extended beyond fives, coverage would become a pure 5-core statement. The obstacle is real: at a six the repetition identity has no small factor.
+4. **Structure theory of M.** Lowest.
+
+## Decisive experiment
+
+For a five v let ρ(v) be the least R such that B_R(v) contains a replayed reduction (exact one-merger cores, two-merger search, ANCHOR and COVER endings, wheels) or an exonerating pair. Compute it by exact flow, with no sharing rule and no suppression.
+
+Inputs:
+- the 357 spheres unfiltered;
+- the 26 planes;
+- flat tori flip-annealed from the triangular lattice (cells up to about 64, lifted to covers), including the stripe above;
+- flip annealing that maximises max ρ, with exact search in the loop.
+
+Stopping criteria:
+- **Kill:** an audited flat torus with fives and no reduction, or a patch with ρ > 6 whose record rises again after each of two budget doublings. Then stop bounded-radius payment rules with this library; the record patches become the targets for route 2.
+- **Go:** max ρ ≤ 3 on all four classes after 10^6 accepted proposals per seed over 20 seeds, unchanged over the second half. Then build the enumeration of route 1.
+- **Between 4 and 6:** apply route 2 to the record patches and rerun once.
+
+Four checks should come first, each under a day:
+- the chain recipe in criticism 2;
+- terminal endings on the 26 cores;
+- port-graph flow on the 26;
+- the stripe.
+
+Until these report, I would stop tuning account sizes and return rounds, and write no further lemmas about the forest structure of M.

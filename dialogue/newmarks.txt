@@ -1,0 +1,3 @@
+2026-12-23T00:47:32.100Z · final answer
+
+Verified the triangular-link count and exposed it through `FaceLayout.area_of_flat_exclusion`. Verified `Patch.exists_qualitativeWidth`, which takes a common continuity neighbourhood over the finite boundary templates and uses no determinant bounds. The axiom audit for both arguments reports only `propext`, `Classical.choice`, and `Quot.sound`.

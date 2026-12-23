@@ -1,0 +1,58 @@
+Fable review 8 · 2026-12-22T08:38:20.580Z
+
+Request
+
+Identify the reviewing model. Give a strategic critique of our best plan for the entire universal 5−epsilon theorem in GOAL.md. Read PLATEAUX.md, and selectively RESULTS.md, FAN_CERT.md, DENSITY_BLENDS.md, PRESSURE_WALL.md. No need to read logs. The goal is a finite unavoidable set of positive scalar induction certificates at a fixed uniform left neighbourhood of five. Our best global device now iteratively selects nested subsets of fives with strict Hall overloads and harmonic inequalities at decreasing contact radii, then finds an underpaid member using a local payment rule. This survives the 468-vertex adversary to earlier density selection. Proposed endgame is to exclude all allowed selected neighbourhoods via adaptive expansion, local overload/height pruning and terminal certificates (allow reductions anywhere nearby). We have no bound on expansion, major issues with high degrees and separating cycles, and no evidence that pointwise reductions suffice. Current temptation is adding another stage to show every selected five has another five within distance three via certificates for isolated centres with just two highs in ring two. Is that worth pursuing? Focus on paths to a COMPLETE theorem. Find the strongest objection, propose a decisive scalable experiment or structural bridge with falsification criteria, and give an alternative if appropriate. Can we replace ever more isolated lemmas with a single global synthesis or dual obstruction? Please keep under 850 words.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only; nothing was run and the Codex log was unreadable (permission denied). I read GOAL, PLATEAUX, FAN_CERT, DENSITY_BLENDS, PRESSURE_WALL, DENSITY, RADIUS_THREE, PLANAR_TEST, KEMPE, PEEL and four of the earlier reviews.
+
+## Verdict
+
+Do not add the isolated-centre stage now. I checked (3)⇒(4), (5) and the d−5 corollary of (1) by hand, and the selection theorem holds. The open coverage lemma is still the whole theorem. My judgment: under 5% for a complete proof by this route.
+
+## The proposed stage
+
+- **It is a pure certificate lemma.** By (1), a contacted neighbour of degree d has at least d−5 neighbours in A. So an isolated v has no neighbour of degree 7 to 9: its link is 66666 or 6666H with H ≥ 10. The payment table never reaches it, so it is short by default.
+- **It sits in the most expensive regime.** There is no second five to start a peel, the terminal rings are the largest, and the note does not bound the degrees of the two highs. Integer extension is least in doubt there.
+- **"Exactly two highs" is the bottom rung.** Three to ten highs on ring two, and the H link, need the same treatment with no decreasing parameter.
+- **The conclusion buys little.** It sharpens a count you already hold (three of A₂ within four) and touches none of your three blockers.
+
+## Strongest objection
+
+The endgame enumerates a class that is not locally defined, has no margin, and has never been attacked.
+
+1. **Stage membership is global.** `plateaux.py` can use only a relaxation: two units per other five position, no heights. Under it the minimal masks grew from 3,047 to 7,785. Sixteen first rings still force no outer five, the same shape as the three inert two-balls.
+2. **The three inert balls are excluded by hand.** The priority rule was written for exactly those words. RESULTS records at least seven earlier rules killed by constructed examples (equal shares, cutoffs 17 and 24, half units, the height cutoff, density, blends). Nothing bounds the number of inert selected balls.
+3. **The tests have no margin at fixed radius.** λ = D₀/|N| vanishes with size and (6) keeps only positivity. By compactness, radius-R coverage holds iff no infinite plane passing the non-strict tests at a root lacks a certificate in B_R. My inference, not computed: in demand-saturated balanced regions the stages keep essentially every five, and the lemma becomes "every five underpaid by this table is reducible".
+4. **The 468-vertex sphere is the predecessor's adversary.** Passing it is not evidence.
+
+## Decisive experiment
+
+Use one generator: flip moves on spheres of 200 to 1,000 vertices, keeping minimum degree five, no separating triangle and the proved wheel filters. Anneal on cheap PEEL/MULTI_COVER hits. Audit exactly with one witness colouring per ball, as `check_colours` does.
+
+- **E1, rooted:** minimise the number of final short fives (all four stages, exact) that have a certificate in B₃.
+- **E2, unrooted:** minimise the number of fives anywhere with a hit in B₃. I found no unrooted search in RESULTS; every adversary so far "has reductions elsewhere".
+- **Control:** the same budget must rediscover a 57566-type kill against the DENSITY rule.
+
+Outcomes:
+
+- **E2 reaches zero**, stable when the removal budget doubles from 17 to 34. Pointwise certificates are then not unavoidable under any selection. Stop all stage lemmas.
+- **E1 kills, E2 has a floor.** The library is adequate and the rooted selection is the defect. Move to the synthesis below, with the floor's hit types as the target list.
+- **Both survive** 20 seeds of 10⁶ proposals. Knuth-estimate the adaptive expansion on 30 random open masks, including the 16 empty ones. Go if the median is under 10⁴ leaves and 95% close by ring three. Only then write the isolated lemma, as one leaf.
+
+## A single synthesis
+
+Yes. Return to the loop in GOAL.md with the dual as the organising object.
+
+- **Primal.** Antisymmetric transfers φ on oriented-edge types at radius R, with degrees capped at 12 by the existing tail bound. Rows are certificate-free rooted ball types, generated lazily by your enumerator. Each row demands 6 − d + inflow ≤ 0.
+- **What feasibility gives.** The theorem follows by Euler, with no root, no stages, and every hypothesis a ball property. An inert ball is harmless when its charge can leave; rooted lemmas cannot use that.
+- **Dual.** By Farkas, infeasibility is a nonnegative, edge-consistent weighting μ of certificate-free types with positive mean curvature: a fractional certificate-free sphere. Its support is the exact to-do list. Certify one type in it or raise R.
+- **Metric.** v_R = max E_μ[6 − d] replaces mask counts. The theorem is v_R = 0. A zero-hit sphere on n vertices forces v_R ≥ 12/n at every R, which ties the metric to E2.
+- **Role of the current device.** Hall overloads and plateau heights are per-sphere duals of this transport problem for one fixed table. Keep them to propose columns.
+- **Falsification.** A dual support that is realised by an audited zero-hit sphere or plane at R = 3, and again at R = 4, ends the pointwise library.
+
+## Alternative
+
+If E2 kills, only non-pointwise inequalities remain: the KEMPE ratio bound (the average of the five quotients is at least −0.08·S at one five). PLANAR_TEST shows planar relations alone cannot supply it. It needs a new valid inequality on planar exteriors below five, and I know of none.

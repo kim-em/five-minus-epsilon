@@ -1,0 +1,162 @@
+Fable review 13 · 2026-12-23T01:04:18.109Z
+
+Request
+
+As an independent mathematical editor, review all of proof/interval.tex, the rewritten paper. Also contribute a polished replacement paragraph or two where they will most improve clarity, preserving the personal voice and candid AI credit requested by Kim. Focus on motivation, readability, linear dependencies, definitions, the main proof architecture, figures, notation, references, what readers will stumble on. Give actionable line-specific edits and prioritize them. No file edits, do not rely on prior reviews.
+
+Response
+
+**Verdict.** I found no mathematical error in `proof/interval.tex`. The problems are expository: one stale paragraph, two lemma statements weaker or vaguer than their uses, undefined terms, notation collisions, and missing pointers and credit.
+
+**Scope.** I read all 1205 lines and recomputed the identities and numerical inequalities in §§2–10, plus the appendix's tree argument and the four symmetry maps against the figure. Two of them are tight: the separator endpoint (8.569 ≤ 8.575) and the closing `906c ≥ 905.6`. I did not build the Lean project, run `audit_flat`, or open the PDF or zip. The Codex log was permission-denied, so nothing here depends on it.
+
+## Priority 1: readers will stop here
+
+1. **Lines 380–384 are stale and should go.** "The extraction in that lemma" points at nothing, and "critical skeleton" and "face-weight sum" are not defined until §6. Proposition 4.1 already carries the perimeter restriction, so replace the paragraph with: "By Proposition 4.1 this disc contains a positive-order subdisc with a reserve and perimeter at most $k\le K$. Being a subdisc, its area is at most $N$."
+
+2. **Lemma 2.1 (165–169) is stated more weakly than it is used.** It claims counts "at all sufficiently large integer palettes", but lines 431–433, 595 and 1080–1081 evaluate at exactly five colours. The proof gives every palette, so state that, and define the boundary space, which line 400 uses undefined:
+   ```latex
+   \begin{lemma}[Boundary expansion]\label{lem:basis}
+   For every filling $F$ there are unique $f_p\in\mathbb Z[x]$, one for each
+   proper noncrossing partition $p$, such that for every integer $n\ge1$ and
+   every proper colouring $c$ of the rim with $n$ colours, the number of
+   extensions of $c$ over $F$ is $\sum_p f_p(n)E_p(c)$. We write
+   $F(x)=\sum_p f_p(x)E_p$, a vector in the \emph{boundary space}, the real
+   vector space with basis $\{E_p\}$.
+   \end{lemma}
+   ```
+   Then add at 185: "Evaluation at an actual five-colouring of the rim is a linear functional on this space. It is not injective, which is the point of the next paragraph."
+
+3. **Lemma 2.2 (192–196) does not say what the map is.** It is used in three forms: closed exterior (290), annulus (442), repeated positions (985–991). State it as: for an exterior $X$ there is a linear map $g_X(x)$ from the boundary space to $\mathbb R$, or to the boundary space of an outer rim, with $g_X(x)(F(x))$ equal to the value of $X\cup F$ for every filling $F$. Say that tests go to planar graphs with fewer vertices.
+
+4. **Undefined terms.** Define these once in §2 or in a terminology table:
+   - "ordinary disc" (231, 399), "triangulated disc" (306), "area" (313)
+   - "skeleton" (382, 553, 661), "free interior vertex" (471)
+   - "column" (1074), "patch" (98, 1049), "terminal" versus "position" (1134)
+
+5. **The proof of Lemma 6.1 runs from 533 to 1016 with no proof environment, and its working facts are unnumbered.**
+   - Number the 2-connectedness, minimum-degree and zero-value facts (452–472) as lemmas.
+   - Number the standing assumptions (542–556) S1–S3; later text cites them only by paraphrase (755, 973, 976).
+   - Open each of §§7, 8, 9 with "$G$ is the minimal counterexample of §6.1" and close at 1014 with a QED.
+   - Say "In $G$" in Lemmas 7.1 and 7.2.
+
+6. **Notation collisions.**
+   - `x` is the real parameter and a vertex (611–739). Cheapest fix: at 393, extend "all vectors are evaluated at five" to §§5–9 and say the letter is reused.
+   - `u` is the long-face count (481) and the merged vertex (650), inside the same computation (S).
+   - `H` is a subgraph (405, 648) and a count (769).
+   - `J` is a skeleton (661) and $(I-u)_+$ (836).
+   - `t` is contacts (780), filling order (693) and $5-t$ (1059).
+   - `l` (753) sits beside the witness `\ell`.
+   - `U` is a number while `U_1`, `U_2` are sets (999).
+   - Suggested renames: count $H\to Z$, merged vertex $u\to\bar u$, $J\to I'$, contacts $t\to\tau$.
+
+7. **"Fully formalized in Lean" has no pointer, and one source is uncredited.**
+   - The paper names no repository, commit, theorem name or trusted definitions. A draft paragraph is below.
+   - The ten-vertex patch is configuration D2834 from the Inoue et al. catalogue (arXiv 2603.24880, per `GOAL.md`). The data file is named after it, but the paper never cites it.
+   - There is no author line. The italic note says who wrote the manuscript, not who found the argument.
+
+## Priority 2: clarity
+
+8. **Lines 325–336** interleave Miller's theorem with what the Lean proof does. State one separator lemma with the weaker bounds actually used ($s\le 2\sqrt{n+k+4}+4$, each side at most $(2n+1)/3$). Say Miller implies it, and move the stride remark to a footnote.
+
+9. **Lemma 7.2.**
+   - Add a figure of $v$ with $a,x,b,y,z$ and the two sides; the existing figure (671–689) omits $x,y,z$.
+   - At 739, "This proves both restrictions" leaves (1) implicit when $h=1$. Add: "In particular $x$ is a five, which gives (1) in this case."
+   - Remove the blank line at 619 and add a paragraph break at 646.
+
+10. **§6 opening (476–491).** Say what the lemma means: since $D\le k-3$, it reads $m\le 320\,(k-5.83-\sum_f w(|f|))$. Add one sentence that $0.8$, $2.83$, $1/320$, $56$, $25$ are one feasible tuning and that the final step closes with almost nothing to spare.
+
+11. **§8.2.** The table (801–812) uses "ordinary" and "exceptional" before 819–829 define them. Move it after, and add a small figure with positions 0–4.
+
+12. **Line 361.** "Use the lower bound $g(w)$" should say of what: of $\min(18w,\,10.5\sqrt w)$.
+
+13. **§10.**
+    - The factor $5(N+4)$ at 1118 comes from nowhere in the paper's derivation, which gives $2q=8z<R$. Say you weaken to match the Lean constant, or print $1/(R\cdot 40^{NR/2})$.
+    - Lines 1103–1106 ("also works after gluing") repeat Lemma 3.2 and confuse; cut them.
+    - Mention that $\epsilon_*$ is about $10^{-10^{57811}}$, so the headline is a deliberate rounding.
+
+14. **Introduction.**
+    - The abstract should state the theorem.
+    - Say the four-colour theorem is never used.
+    - Say what was known in $(4,5)$. As far as I know, no $x_0<5$ was previously known; verify and cite.
+    - Optional: $x=5$ is $q=$ the golden ratio, since $\varphi+\varphi^{-1}=\sqrt5$.
+
+## Priority 3: small
+
+- Lines 19–21 define unused macros.
+- Blank lines are missing before `\section` at 130, 391 and 742.
+- Figures are unnumbered.
+- The bibliography lacks journals for [FK] and [Royle]. I believe these are Adv. Theor. Math. Phys. 14 (2010) and Ann. Comb. 12 (2008); verify.
+- The four- and five-colour theorems are uncited.
+- At 1141, "To see why that suffices" never states the claim: each term is drawable with at most one interior vertex.
+- Repo documents contradict the paper:
+  - `lean/README.md` still gives the old constants ($4^K$, $10^8$) and old names.
+  - `THEOREM.md` has $A=10^8$.
+  - `proof/README.md` says "run from this directory", but the checker files sit at the repo root.
+
+## Replacement paragraphs
+
+**A. Replaces 111–129, the roadmap.**
+
+```latex
+\subsection*{How the proof is organised}
+
+Readers who know the four-colour proof will recognise two halves. A patch
+with a reserve plays the role of a reducible configuration, and we need
+an unavoidable set of them. The difference is how we get unavoidability.
+We never list configurations and never discharge over the whole graph.
+Instead we prove an isoperimetric inequality: a triangulated disc that
+contains no patch with a reserve has at most $320(k-3)$ vertices inside
+a rim of length $k$ (Proposition~\ref{prop:area}). A triangulated sphere
+with one face removed is a disc with $k=3$, so a large one violates this
+outright. The cycle separator cuts the violation down to a disc of
+bounded size. Our finite family is then every patch with a reserve up to
+that size. The four-colour theorem is never used. The only colouring
+input is the five-colour theorem.
+
+The logical order is this. Section~\ref{sec:tests} sets up boundary
+vectors and gluing. Section~\ref{sec:continuity} shows that a finite
+unavoidable family gives the theorem for some $\epsilon>0$.
+Section~\ref{sec:separator} deduces unavoidability from the linear bound.
+Section~\ref{sec:critical} and the one after it reduce the linear bound
+to an inequality for \emph{critical} discs, Lemma~\ref{lem:critical}.
+These are discs that only just fail to have a reserve, together with a
+linear functional recording the failure. The next three sections prove
+that lemma for a smallest counterexample. First we restrict what can
+surround a vertex of degree five. Then a discharging count pays for
+every such vertex with a little to spare. Finally the spare budget
+bounds everything that does not look like the triangular lattice, and a
+single computer-checked identity on a ten-vertex patch removes the
+lattice.
+
+That completes the proof for an unspecified $\epsilon$.
+Section~\ref{sec:width} uses unavoidability only as a black box and
+reruns the continuity argument with explicit bounds. The width is tiny
+because the family allows rims of length up to $121149$, we bound the
+dimension of the boundary space by $3^{121148}$, and Cramer's rule on a
+matrix of that size does the rest. We have not tried to optimise.
+```
+
+**B. New, after 74, in Kim's voice.** The facts come from `lean/FiveMinus/Interval.lean`, `Loopless.lean`, `Audit.lean` and `formalization.yaml`. Confirm the axiom list against a real `lake env lean Audit.lean` run before printing; I did not run it. The bracketed slots are yours: I could not establish who found which part of the argument, and readers will ask.
+
+```latex
+\textbf{What to trust (Kim).}
+The warning under the abstract is meant literally. The prose here was
+drafted by AI models and I supervised it loosely. [One sentence on who
+found the argument.] The theorem does not rest on the prose. It rests on
+a Lean proof, and the part you need to read is short. The statement is
+\texttt{FiveMinus.five\_minus\_epsilon} in
+\texttt{FiveMinus/Interval.lean}. A graph there is a loopless multigraph
+given by two endpoint maps. Planar means there is a drawing in
+$\mathbb R^2$ with injective vertex positions and simple arcs whose
+interiors are disjoint and avoid the vertices. The chromatic polynomial
+is the unique integer polynomial whose value at each natural number $n$
+is the number of proper $n$-colourings. Those definitions, and the
+statement, are what you must check by eye. The proof uses only the
+axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The five-colour theorem, the cycle separator and
+the 25,399-term identity of the appendix are all proved inside Lean,
+with nothing assumed from the literature. [Repository URL, commit, Lean
+and Mathlib versions.] Where this paper and the Lean proof disagree, the
+Lean proof is right and the paper is wrong.
+```

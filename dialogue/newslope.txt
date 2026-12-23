@@ -1,0 +1,11 @@
+2026-12-23T00:40:56.304Z · commentary
+
+I’ll inspect the proof notes and Lean files to identify which lemmas need the new constants.
+
+2026-12-23T00:46:58.949Z · commentary
+
+The split arithmetic and the positive-order face-weight bound have passed Lean checks. I’ve also replaced the four-cycle attachment comparison with the spoke argument and am checking it through the chart and critical-disc layers.
+
+2026-12-23T00:49:40.117Z · final answer
+
+Verified the 2.83 intercept, 1/320 slope, split margins, and \(k-5\) face-weight bound in Lean. The shorter four-cycle proof handles an optional diagonal by renumbering the cycle and applying the zero-cost spoke argument. The updated critical induction compiles. The audited area, split, and four-cycle lemmas depend only on `propext`, `Classical.choice`, and `Quot.sound`.

@@ -1,0 +1,70 @@
+Fable review 4 · 2026-12-22T03:22:24.596Z
+
+Request
+
+Please review our best current route to GOAL.md as an independent mathematician. Focus on reaching the full uniform theorem, avoid minor lemmas. Read MERGER_CHARGE.md, PEEL.md, WHOLE_PERIOD.md, WINDOW_FLOW.md, ADJACENT_COVER.md and CASCADE_CORE.md as needed. Current plan: in a minimum counterexample seek one bounded-cost branch deleting both merged blocks, either in a protected innermost octagon using the charge surviving a stalled merger, or on the sphere by covering each original five with a nearby reduction or a locally guaranteed matching to excess. Every one of 2018 benchmark disc roots has a successful choice but no uniform bound. Balanced periodic planes defeat single mergers and all finite local payments simultaneously, yet two mergers work there. Long sweeps have exponential debt in the crude proof. Criticize this plan, rank the routes by plausibility of complete closure, propose a concrete bridge to a proof or decisive falsification experiment. Is there a way to avoid the length cost or select just one good region globally? Please be concise (under 1000 words), identify your model and distinguish proof from speculation.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only, ran nothing. I read GOAL, MERGER_CHARGE, PEEL, WHOLE_PERIOD, WINDOW_FLOW, ADJACENT_COVER, CASCADE_CORE, ANNULUS, COVER, MULTI_COVER, DISC_BENCH, PERIODIC_TESTS and the three earlier reviews. The Codex log was not accessible (search denied).
+
+## Verdict
+
+The plan asks too much per root and too little per graph. Uniformity is a statement about infinite planes, and neither Euler-based theorem (MERGER_CHARGE, CASCADE_CORE) can reach it. The periodic tests are the right objects; per-root disc statistics no longer inform the decision.
+
+## Proved (short arguments from your own statements)
+
+1. **Compactness.** Cap degrees at Δ and treat larger vertices as undeletable terminals. Rooted candidates are then compact in the local topology, and "a branch of size ≤ N within radius R of the root" is an open condition. So a uniform (R, N) exists for a locally defined class of roots iff every such rooted candidate, including infinite planar limits, contains a finite branch. "Every root succeeds, no uniform bound" therefore has one possible cause: an infinite plane with no finite branch.
+
+2. **The Euler arguments are void on limits.**
+   - From the exact account in MERGER_CHARGE, for connected D off the pins, charge(N[D]) = 6χ − Σ_B(g+2k−6) ≤ 11 − |B|.
+   - A long stalled sweep has therefore crossed a net supply-rich region, and the surviving five sits outside it at uncontrolled distance.
+   - `MERGER_CHARGE.md:130` needs the second sweep within two steps of D, so the two halves of that note do not compose. The 18 seed24 failures are this gap at finite size.
+   - CASCADE_CORE inequality (1) likewise needs K finite; the stripe bands show the stall in the limit.
+
+3. **The length cost is on ancestors, not sweeps.**
+   - U need only be a dependency-closed set that kills the blocks. By MULTI_COVER (1) the first merger costs about 4^|U|·t, and later ones only the vertices still present.
+   - The witness sizes in MERGER_CHARGE are not minimised.
+   - DISC_BENCH already records a branch of at most 40 vertices somewhere in every disc, and one per graph suffices.
+
+4. **Exact form of the goal at one five.** P(T) = −t·Rb + (1−t)·A + (2−t)·B, where Rb, A, B count colourings of T−v with rainbow, one-repeat and two-repeat links. The theorem is "at some five, Rb ≤ C(A+B)".
+
+## Criticism
+
+- **Per-root coverage is the wrong target.** The 2,018/2,018 statistic is not needed, and it is implausible in supply-rich places: around a five whose neighbours are all high, nothing is deletable after the first merger.
+- **"Locally guaranteed matching" demands a certificate of payability.** WHOLE_PERIOD kills certificates, not discharging. A fixed local rule needs only final charge ≤ 0 on balanced planes.
+- **A rule selects the one region for free.** Total 12 forces an overloaded supplier, whose users lie within two steps. I see no extremal choice of merger with content beyond this.
+- **The theorem to aim at:** every overloaded-supplier window, under one fixed rule (say equal shares over the ADJACENT_COVER options), contains a branch. WHOLE_PERIOD is evidence for this, not against: two mergers at radius four work at all 28 fives.
+- **The octagon localises nothing.** It protects pins, but the innermost disc can be almost the whole side.
+- **Clearing both blocks is the weakest ending.** The 18 failures and the whole-period negatives ignore MULTI_COVER and survivor endings.
+- **The benchmark discs are cylinders** of circumference at most 48. Long forced sweeps there are probably circumnavigation (my guess, untested).
+
+## Avoiding the exponent (speculation)
+
+- Within PEEL, no. The bound compares J with F across |U| vertices, and each vertex has extension ratio anywhere in [1−t, 4].
+- The true ratio P(M)/P(J) is presumably not exponentially small. Proving that needs two-sided control per step, i.e. projective contraction of a transfer operator along a bounded frontier.
+- That is available only for quasi-one-dimensional sweeps; FIVE_PATH, DEEP_RUN and LONG_TIPS are instances.
+- A theorem "a long tube of circumference c is reducible" is conceivable. A two-dimensional version is not in sight.
+
+## Ranking (odds are my judgment)
+
+1. **Sphere with a fixed rule (about 15%).** The overloaded window contains a two- or three-merger branch or a terminal-ending branch; uniform size comes from point 1; the proof is a lazy degree-branching enumeration.
+2. **Octagon with surviving charge (about 3%).** It needs a collar-local charge lemma, and point 2 says the present identity cannot supply one. Keep it as a finite-case engine.
+3. **Sphere with payability certificates.** Refuted in balanced regions by WHOLE_PERIOD; fold it into route 1.
+4. **Size-free bound on Rb/(A+B) (about 2%).** The only route with neither length nor selection, and no method.
+
+## Decisive experiment
+
+Run an exact whole-period falsification of route 1; point 1 makes a negative result rigorous.
+
+- **Objects:** flip-annealed tori as in torus_search, plus sixless 5-7 and 5-8 periods, lifted.
+- **Two mergers, exactly:**
+  - Single closures are canonical and finite (at most 17 vertices on WHOLE_PERIOD).
+  - By the proximity lemma, second centres are confined to fives whose own stalled set is within two steps of D, a finite list.
+  - Enumerate all pairs and record block deaths with minimised ancestor sets.
+- **Then escalate:** three mergers, and MULTI_COVER and survivor endings on at most 19 internal vertices. Three mergers need a k-fold proximity lemma; the proof looks the same, but check it.
+- **Objective:** minimise the number of five-orbits with any hit, target zero.
+- **Kill:** an audited period with zero hits, stable under doubling the cover. Then this library has no uniform bound on any route, and that period becomes the cone-LP target.
+- **Go:** after 20 seeds of 10⁶ proposals, every period keeps a hit with ancestor set at most 60. Then estimate the enumeration tree for radius-five windows at an overloaded supplier by random probing (Knuth estimator). Build it if under about 10¹⁰ leaves; otherwise strengthen the endings first.
+
+I would stop per-root second-start statistics on discs and further Euler counts on stalled regions.

@@ -1,0 +1,90 @@
+Fable review 1 · 2026-12-21T20:32:35.434Z
+
+Request
+
+The user wants your independent strategic criticism and concrete ideas for a COMPLETE proof, and specifically worries about diminishing returns on minor lemmas. Please treat this as mathematical research. Goal GOAL.md: any explicit constant epsilon>0 such that for every finite loopless planar G, P_G(x)>0 for all real x>=5-epsilon. No requirement for a nice epsilon. Do NOT assume that any of the research notes in this tree are correct. RESULTS.md indexes them. No need to exhaustively audit every local calculation.
+
+My current best strategy is a paired induction in the chromatic algebra at x=5-t and 5, with support at 5 preserved at the lower point. Strengthen the scalar theorem to membership in positive cones of marked discs up to 8 terminals with small replacement fillings (PENTAGON, SEVEN_MARK, EIGHT_MARK, OCTAGON). A minimal failure can be capped to a sphere triangulation with one marked degree-eight vertex o, minimum degree 5 and strict bounds on interiors of short cycles away from o. The goal is an unavoidable family of positive local reductions away from the mark. We can use first repeated colours to merge through a degree-five centre, peel degree <=4 and pay the O(t) error of mergers by a single successful branch clearing a bounded patch (BRANCH_TAYLOR), or combine branches in a boundary cone. 4CT configurations have so far had limited success transferring, but we have many direct restrictions. There are also quantitative strip and path identities using the same induction. Other programmes explored include bounded treewidth, derivative and list/mixed-palette approaches; see RESULTS.
+The current global plan uses discharging via Hall on degree-five vertices. Sphere Euler gives #fives = 12 + sum(max(deg-6,0)) including cap. Thus matching all but at most 11 fives into distinct units of excess (or corresponding version budgeting the marked neighbourhood) would win. LOCAL_REQUESTS, TRIPLE_TRANSFER, LONG_TIPS are our latest attempted strongest combined estimate. For any selected fives at distance >=5 from o we claim a distance-three matching for t<=10^-260 except a private allowance per selected component. Contract selected triangles. Branching and cycles fully covered, long runs covered. Leftover one isolated five, three for isolated triangle, up to two per path with fewer losses for internal triangles. Reduce allowances by number of selected members with clearance >=6 and closed two-ball excess 1 or 2. Separate Z surplus and other tables (FOURTH_GROWTH, Q_SLOTS) do not directly combine. Missing global argument for many isolated fives, short/turning paths, and crucially the potentially huge marked collar. Current exploratory computation (turning_paths.py, unintegrated) suggests a half unit per sufficiently long turning segment if no nearby reservations or triangles; even if successful this does not solve short components. We have spent a lot of time on small incremental improvements.
+Please ask whether this can plausibly close, identify conceptual blockers and any hidden false assumptions. Propose and rank 2-4 routes that could close the whole theorem, including alternatives if appropriate. Give precise sufficient intermediate targets with the logical implication all the way to positivity, promising ways to eliminate or absorb the mark, and specific early tests / kill criteria to avoid another long series of minor lemmas. Please think creatively and try to actually advance any key step. Distinguish rigorous deductions from speculation. Prioritize global reach.
+
+Response
+
+**Verdict.** I don't think the current line closes by adding more matching lemmas. A closure is possible in principle if the unavoidability argument becomes a single machine-searched, machine-checked discharging scheme, and nobody has yet measured whether the existing reductions suffice for that. I ran nothing (read-only, and the Codex log was not readable from here), and I did not audit individual certificates.
+
+## Why the current line is not converging
+
+1. **The strongest combined estimate says nothing about the generic case.** LOCAL_REQUESTS and LONG_TIPS leave allowance 1 per isolated five, 3 per isolated triangle and up to 2 per path. The contradiction needs total allowance at most 11 over all components. FIVE.md forces at least five excess units in every clear three-ball, so a failure has excess crowded around every five. The open residue in RESULTS (fives with at least three nearby units and a partner within three steps) is the class the cluster theorems pay nothing for. Branching clusters, cycles and 41-runs are cases a failure need not contain.
+
+2. **The deficit of 12 is invisible to bounded Hall sets (heuristic, but robust).** In a locally balanced background, any bounded set of fives gains surplus from units just outside its perimeter. The 12 only shows up at ends of arbitrarily long augmenting chains. That is why losses keep reappearing at path ends, isolated fives and "one omission per path" in TWO_SEVENS. A half unit per long turning segment is the same phenomenon and will not touch short components.
+
+3. **The sufficiency of the library has never been measured (rigorous restatement).** Every triangulation has deficiency at least 12. So the library proves the theorem if and only if no admissible marked triangulation is certificate-free. `pentagon.py` shows none exists up to 26 vertices, where the peel sweeps the whole graph. Nothing has been tried at sizes where patches are bounded and clearances of 4 to 6 actually occur.
+
+4. **Reducibility depends on exterior degrees, so the radius escalates.** RING.md shows the bare 4CT configurations need low collars. Each round of collar analysis has enlarged the radius (2, 3, fourth layer), the patch (17 to 317 vertices) and shrunk the width (1e-12 to 1e-260). I see no termination argument.
+
+5. **The weak point is the closing condition, not cascade spread (heuristic).** A vertex of degree d is deletable after losing d−4 neighbours and then removes 4 incidences; at average degree 6 the mean need is 2, so cascades are supercritical. Euler also limits big walls: if every high vertex has degree at least D, a five has on average fewer than D/(D−6) high neighbours. What fails is the requirement that the merged vertex die, i.e. all but four of N(a)∪N(c) get deleted.
+
+## Hidden assumptions and soundness risks
+
+- **Two base settings.** TWO_UNITS, FIVE and PACKING are stated for the degree-five mark of PENTAGON, with all short cycles controlled and widths 1e-30. LONG_TIPS lives in the EIGHT_MARK failure, with a different order, generator set and ledger, and only cycles avoiding o controlled. A final proof needs one base; I did not find the transfer written down.
+- **No end-to-end test.** The plantri runs stop at 24 to 26 vertices, where clearance 5 or 6 essentially never occurs. The far-field lemmas are validated only on abstract patches.
+- **Prose compatibility arguments.** The "compatibility with existing reservations" sections in LONG_TIPS and TWO_UNITS are not machine-checked and grow with every new reservation type. Three ledgers (twentieth tokens, requests plus halves, the 29/14 surplus) have no common form.
+- **Clearance is an enumeration assumption, not a reduction assumption.** PENTAGON already allows any identity whose deleted set avoids the rim, with rim vertices as terminals. The huge collar comes from proving ring-structure lemmas only at clearance 4 to 6.
+
+## A step on the mark
+
+These are short enough to check by hand.
+
+**Disc ledger.** Let I be the interior and R the 8 rim vertices of the failing disc. From the sphere sum of 12, with o contributing −2:
+
+  Σ_{v∈I} (6 − d(v)) + Σ_{r∈R} (5 − d_T(r)) = 6,
+
+and every rim term is at most 0, since each rim vertex has at least two interior neighbours. So:
+
+  #interior fives = 6 + interior excess + Σ_r (d_T(r) − 5).
+
+The cap and the rim fives leave the ledger. A rim vertex is a sink of capacity d_T(r) − 5 that exposes d_T(r) − 3 interior neighbours, which is four more units relative to exposure than an ordinary high vertex. The budget is 5 unpaid interior fives. The right-hand side is 6 for any rim length.
+
+**Double.** Glue the disc to its mirror image. The result is a closed triangulation with no cap, rim degrees 2d_T(r) − 4 ≥ 6, and total 12. The collar problem becomes the closed-sphere problem with one extra rule: eight vertices on an induced 8-cycle are never deleted, and no patch crosses that cycle. Short-cycle bounds hold on each side separately.
+
+**Absorption criterion.** Suppose a charge-conserving rule set satisfies:
+- (a) every interior vertex with positive final charge lies in a certified patch whose deleted set is inside I, with rim vertices treated as terminals of arbitrary degree;
+- (b) the rim's final charges sum to less than 6.
+
+Then no minimal failure exists: the total stays 6, (a) and minimality make the interior nonpositive, and (b) contradicts the total. Schemes sending small fractions per edge satisfy (b) easily; for example 1/5 per edge gives at most 8/5. The delicate case is a huge rim vertex with a run of fives, which needs the LONG_TIPS analysis redone for a path-shaped link.
+
+## Routes, ranked
+
+**1. Counterexample-guided discharging in the disc or double (primary).**
+- Chain to positivity: paired cone for all discs up to 8 terminals implies the theorem (PENTAGON to EIGHT_MARK); a minimal failure is the disc above; the ledger gives 6; (a) and (b) give the contradiction.
+- Targets:
+  - an engine that takes a concrete graph and a protected set and returns a bounded certificate, extending `search` in `pentagon.py` with size and merger caps and COVER outputs;
+  - rules found by linear programming against adversarially generated neighbourhoods;
+  - a final exhaustive cap-recursion enumeration of (a) with your existing engine;
+  - a bound for (b).
+- My judgment: under 5% for the hand-lemma path, perhaps 20% for this route, higher if the first test below passes.
+
+**2. Strengthen the closing step (needed if route 1 finds persistent certificate-free graphs).**
+- Run complete column-generation LPs for bare identities on exactly the patches the adversary produces, including D2834, keeping the dual functional when infeasible as in WHEEL.
+- Generalise the exact closing in FIVE_PATH. There, identification across a cut vertex costs exactly 1/(x−1), independent of the degree of H and of both sides, and the total cost is 1/(6n) instead of exponential.
+- The obstacle: the averaging uses T = R_i − tJ_i at every chain vertex, so it works verbatim only for chains of fives. Mixed chains need a comparison of remainders with and without the identification, which I could not supply.
+
+**3. A width-free cone invariant (long shot).**
+- The free-vertex allowances 0, 1, 3, 4, 6 for 4 to 8 terminals fit ⌊3(k−4)/2⌋.
+- A cheap probe: compute the facets of the certified cones at 6, 7 and 8 terminals and see whether the non-colouring facets are all of the all-halves type. If they are, a uniform description for all k is worth conjecturing; if facet structure shows no pattern by 8, drop it.
+
+I do not see a fourth. The derivative, mixed-palette and treewidth programmes are stuck at widths of order 1/n or e^(−cn) for a structural reason: their natural parameter is n·t, and local ratios are unbounded at degree six and above. They remain useful as finite-size engines only.
+
+## Early tests and kill criteria
+
+| Test | What it decides |
+|---|---|
+| Anneal admissible 8-discs (200 to 2000 interior vertices) to minimise the number of certified sites, at budget 40 vertices / 4 mergers, then 160 / 8 | A certificate-free disc that survives the larger budget kills route 1 with the current library and becomes the target list for route 2. A minimum that stays positive supports proceeding. |
+| Lemma replay on the same graphs: wherever a load-bearing conclusion fails at the stated clearance, the engine must exhibit the certificate | One miss is a false lemma or a checker gap. Fix before building further. |
+| Catalogue certificate-free tori, starting with pentaheptite-type 5-7 tilings | I expect these exist. Each is a constraint any valid rule set must balance exactly. If none exist, the right theorem is local and needs no Euler count. |
+| Rule synthesis: count unresolved overcharged classes per iteration at fixed radius | Growth over three iterations at radius 3 and again at radius 4 means reducibility, not accounting, is the limit. |
+| Maximum rim final charge over adversarial discs | Must stay below 6. |
+
+## What I would stop
+
+I would stop integrating `turning_paths.py` and any further allowance refinements until the first two tests have run. They share one harness, cost days rather than months, and tell you whether the next lemma should exist at all.

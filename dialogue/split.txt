@@ -1,0 +1,71 @@
+2026-12-22T21:00:17.253Z · commentary
+
+I’ll read the splitting argument and the existing Lean definitions, then formalize the numerical induction in `FiveMinus/Split.lean`.
+
+2026-12-22T21:05:11.040Z · commentary
+
+The local bounds now check in Lean, including the cases where a nontriangular face repays the old discount. I’m tightening the accounting to derive the score identity from the restored path’s edge and vertex counts.
+
+2026-12-22T21:07:29.174Z · final answer
+
+Implemented the numerical splitting argument in [Split.lean](lean/FiveMinus/Split.lean). It proves the score identity, the discounted bounds for both enlarged faces, and the degree and rim-contact restrictions in the order-one and larger-order cases.
+
+The main theorem takes the planar construction’s incidence data and the induction bounds for smaller fillings as hypotheses. Lean checked the file with `autoImplicit=false`. The main theorems use only Lean’s standard axioms.
+
+2026-12-22T21:08:30.034Z · commentary
+
+I’ll check how the two splittings share rim-contact counts and use that relationship to prove the bound in `FiveMinus/Single.lean`.
+
+2026-12-22T21:09:08.239Z · final answer
+
+Implemented [FiveMinus.SinglePair.bound](lean/FiveMinus/Single.lean:29). The two splits force position 3 to have at least four rim contacts and exactly two, yielding the area bound. `lake build FiveMinus.Single` passed.
+
+2026-12-22T21:34:44.292Z · commentary
+
+I’ll inspect the existing rotation-system definitions and coordinate with the drawing and separator work before choosing the interface for cutting along a cycle.
+
+2026-12-22T21:43:47.903Z · commentary
+
+The cut now preserves every original face walk and creates two new rim walks. The vertex count follows from the first-return permutation: it splits each cycle vertex’s rotation into two and keeps every other vertex rotation intact.
+
+2026-12-22T21:59:51.996Z · commentary
+
+I found a first-return permutation lemma in Tau Ceti that connects each cut-side label to the corresponding skeleton face. I’ll use it to prove that every host face belongs to exactly one filling, which is what the area sum needs.
+
+2026-12-22T22:14:58.201Z · commentary
+
+The simultaneous filling partition now checks in Lean. Each host face has a unique skeleton-face owner, the fillings preserve their rim lengths, and the inner filling areas sum to the host area. I’m finishing the proof that the retained skeleton inherits Euler characteristic two.
+
+2026-12-22T23:18:17.840Z · final answer
+
+`Regions.realiseWitness` now turns a bounded witness into an `Area.Skeleton` on the original sphere. It preserves each filling’s area and perimeter and matches the witness’s order, edge count, and long-face count. `Regions.realise_of_witnessDisc_members` transfers membership of the canonical retained discs to `Regions.Realise`. [PlaneMapRealise.lean](lean/FiveMinus/PlaneMapRealise.lean:129)
+
+The chord and isolated-interior-vertex exclusions retain the induced graph on the rim, or on the rim plus the selected vertex. Their inner fillings have strictly fewer edges and satisfy an exact discounted-defect sum. The exclusions take the induction bounds for those actual fillings as a hypothesis. [PlaneMapExclusions.lean](lean/FiveMinus/PlaneMapExclusions.lean:274)
+
+`lake build FiveMinus.PlaneMapExclusions` passed. The exported theorems use only Lean’s standard axioms.
+
+2026-12-22T23:25:11.515Z · final answer
+
+`Regions.witnessChart` charts the canonical retained witness disc with its original rim and interior labels. `witnessChart_graph` proves its graph is exactly `components p.edges`, and `witnessChart_num` identifies its numbering with the witness graph isomorphism. [PlaneMapChart.lean](lean/FiveMinus/PlaneMapChart.lean:172)
+
+For other discs, `Chart.ofDarts` accepts an ordered rim, and `Chart.ofNumbering` accepts a vertex numbering and a graph isomorphism to the rotation map. I shared these interfaces with the discharge agent.
+
+`lake build FiveMinus.PlaneMapChart` passed.
+
+2026-12-22T23:31:27.281Z · final answer
+
+`S.identified_critical` rebases the original witness onto the identified chart while keeping the same exterior and boundary labels. `S.identified_larger` applies `SmallerDiscs` using the strict edge bound `S.identified_edges_lt`. Both also have variants that accept the named minimal-zero proof directly. [PlaneMapIdentifiedCritical.lean](lean/FiveMinus/PlaneMapIdentifiedCritical.lean:87)
+
+`lake build FiveMinus.PlaneMapIdentifiedCritical` passed. I shared the checked interface with discharge and cone.
+
+2026-12-22T23:34:06.497Z · final answer
+
+Proved `FlatSite.Exposure.room`. Lean’s `decide` verifies the 19 distinct internal patch edges, and the proof shows all 19 are absent from the retained graph, giving the required margin of 14. [FlatSiteRoom.lean](lean/FiveMinus/FlatSiteRoom.lean:20)
+
+`lake build FiveMinus.FlatSiteRoom` passed.
+
+2026-12-22T23:44:48.947Z · final answer
+
+`FlatSite.orientedFan` constructs the reference-oriented fan from internal adjacency, simple edges, degree six, and triangular incident faces. It preserves the ten core vertices and reflects their numbering when needed. `Fan.rotate` supplies the exact successor between consecutive internal ports. [FlatFan.lean](lean/FiveMinus/FlatFan.lean:366)
+
+`lake build FiveMinus.FlatFan` passed. I shared the checked interface with det.

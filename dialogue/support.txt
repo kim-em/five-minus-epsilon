@@ -1,0 +1,39 @@
+2026-12-22T21:00:11.592Z · commentary
+
+I’ll inspect the Lean project and the common-width argument before formalizing the support reduction.
+
+2026-12-22T21:02:20.335Z · final answer
+
+Implemented `FiveMinus.exists_independent_support` in [Support.lean](lean/FiveMinus/Support.lean:45). It preserves the represented vector and keeps the distinguished coefficient positive while reducing the support to linearly independent columns.
+
+`lake build FiveMinus.Support` passed.
+
+2026-12-22T21:02:50.177Z · commentary
+
+I’ll combine the support reduction with the determinant bounds and build the resulting Lean module.
+
+2026-12-22T21:04:11.928Z · final answer
+
+Implemented `FiveMinus.exists_bounded_solution` in [BasicSolution.lean](lean/FiveMinus/BasicSolution.lean:12). The theorem preserves the represented vector, bounds the support by `r`, and applies the Cramer bounds to the weights and distinguished coefficient.
+
+`lake build FiveMinus.BasicSolution` passed.
+
+2026-12-22T21:12:57.211Z · commentary
+
+I’ll formalize the noncrossing condition and prove the \(4^k\) bound by encoding each vertex with two bits.
+
+2026-12-22T21:15:26.753Z · final answer
+
+Proved `Fintype.card (NoncrossingPartition k) ≤ 4 ^ k` in [Partitions.lean](lean/FiveMinus/Partitions.lean). The proof shows that two bits per rim position determine the partition.
+
+`lake build FiveMinus.Partitions` passed.
+
+2026-12-22T21:34:39.012Z · commentary
+
+I’ll inspect the certificate data, C++ checker, and Lean inversion theorem to see which exact verification steps can run efficiently in the kernel.
+
+2026-12-23T00:05:25.063Z · final answer
+
+Stock Lean kernel-checked the double-wheel identity on every proper noncrossing partition of the 14-position rim. The proof verifies all 30,537 rows, the signed expansion of the 19 patch edges, all 25,399 test shapes and their four symmetries, and the exact residual reserve of 3,999,961,748 certificate units. [CertificateDoubleWheel.lean](lean/FiveMinus/CertificateDoubleWheel.lean)
+
+The isolated builds passed, including a fresh replay of the largest enumeration stage. The principal theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. [Replay instructions](lean/certificate/README.md)

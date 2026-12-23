@@ -1,0 +1,15 @@
+2026-12-23T00:40:50.715Z · commentary
+
+I’ll trace the single-contact bound from the proof notes to the Lean charge lemmas and coordinate the interface with the area proof.
+
+2026-12-23T00:47:12.836Z · commentary
+
+The tighter single-contact count checks in Lean against the updated splitting bound. The parallel-edge bridge also checks, including the drawing construction that retains one arc per unordered pair. I’m running the axiom audit on both modules.
+
+2026-12-23T00:47:41.136Z · final answer
+
+Formalized the improved single-contact count using both actual split witnesses in [ChargesContact.lean](lean/FiveMinus/ChargesContact.lean). When both adjacent visits are exposed fives, Lean charges the successor visit using injectivity of the outer-walk permutation.
+
+Added [Loopless.lean](lean/FiveMinus/Loopless.lean), which proves that suppressing parallel edges preserves proper colourings, the chromatic polynomial, and direct-drawing planarity. It lifts simple-graph positivity at any real parameter to finite loopless planar multigraphs.
+
+Both modules compiled. The audited declarations depend only on `propext`, `Classical.choice`, and `Quot.sound`.

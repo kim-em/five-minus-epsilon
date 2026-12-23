@@ -1,0 +1,43 @@
+Fable review 10 · 2026-12-22T15:47:23.861Z
+
+Request
+
+Give a concise strategic critique of our CURRENT plan to prove uniform planar chromatic positivity below five. Read GOAL.md top, MIXED_CUT.md and LIST_LIFT.md. Scalar minimality and innermost hexagon force positive charge on degrees 5-8. We would finish by 14K <=7b+6a5+3a6 for all W, using local reductions and conserved transfers. 718 support rows pass but global bound still 6.408, need zero. Even a single self-matching 55x5x five surrounded by two high vertices and three fives (tree of triangles) defeats pure local edge prices, though global girth cuts help. Alternative: universal coverage already proved for residual list test, missing lifting to a planar positive identity. Is there a credible route to the whole theorem? Give a specific mechanism to close, strongest objection, decisive near-term experiment and stopping rule, avoid minor lemmas. Answer within 750 words.
+
+Response
+
+**Verdict.** Not along the current plan. Extending (2) from 718 rows to all 546,464 is a four-colour-scale unavoidability proof with a weak reducibility notion, and as formulated it cannot succeed. LIST_LIFT has the credible architecture (coverage is a theorem, ε explicit, one implication missing), but the repo has no 2D mechanism for that implication. I read the notes only: I ran no code, and the Codex log was permission-denied.
+
+**What (2) is**
+- By max-flow/min-cut, (2) for all U is exactly the existence of a discharging with at most 7 on each W–W edge, 6 on 5–x and 3 on 6–x. It restates the goal.
+- By Euler, for a hub-free region inside a k-cycle of W it reads: enclosed deficit ≤ 2k−6. Violators are caps beyond a hemisphere, so "local reduction on a minimal maximiser" is unavoidability across all strongly curved caps.
+
+**A concrete defect.** Replace each honeycomb vertex by a triangle and put a hub in each dodecagon. This gives a flat triangulation with fives of type 55x5x and hubs of degree 12.
+- For the 30 fives on two adjacent cells, K=30, a5=60, b=8, so 14K=420 > 416.
+- The row system cannot exclude this, because x is degree-blind and untouchable.
+- It is nonetheless reducible: colour the hub, and the even rim cycle keeps two names per five, so the disc passes the list test and ONE_HUB.md gives a reserve. NONFIVE_CUT.md excludes all-five links only for degrees 6 to 11; I did not find degree 12 covered elsewhere.
+- Flat price 6 wastes 8d−84+6b at a hub of degree d with b non-fives. That waste is the +2 you cannot route. COMPATIBLE.md's price of 7 at tips 55 was already neutral here.
+
+**Mechanism to close.** Use the four-colour architecture with reserve as the reducibility notion and hubs as first-class rows.
+1. **Reducible set:** exact cone certificates at rim ≤14 (the FLAT_REDUCTION.md pipeline) plus the unbounded families ONE_HUB, HUB_PATHS and CONFLICT_TREE. The 24/13 floor and the permanent-plane arguments are PEEL-specific, not colouring obstructions.
+2. **Hub rows:** split x into pin, 9, 10, 11, ≥12. Price 7 is free at pins (7(L+6)<14L for L≥7) and at ≥12. Hub-centred reductions become admissible.
+3. **Common core:** both routes then face one object, clusters of mutually adjacent vertices of degree ≥7 among fives (the all-marked 128-row witness; "three fully marked faces" in CORRESPONDENCE.md). That is the theorem-sized target, and no pricing substitutes for it.
+
+**Strongest objection**
+- **To the current plan:** six strengthenings moved the bound from 7.03 to 6.41. In units of 1/24 that is the charge density of a 45-vertex sphere. Each optimal support is unrealisable (718 rows fall to 0 under matching), yet the optimum barely moves. That is cutting planes without convergence, with proved floors for two constraint classes and 2^32 second rings at one eight mask.
+- **To my proposal:** sevens and eights push rims past 14 to 18, beyond exact LP. At least 549 of 8,200 catalogue entries fail five-extension at native ring size. SOFT_PIN.md shows extension roots exponentially near 5 under fixed boundaries, so "list test implies reserve" may be false.
+
+**Decisive experiment** (existing code, about two weeks). Use real triangulations instead of LP supports:
+- the 4 unresolved three-balls of SPHERE_STALL.md;
+- the 22 unresolved roots of PERIODIC_TESTS.md;
+- the WHOLE_PERIOD.md plane;
+- low-degree completions of the 44 two-balls in link-tip.json.
+
+At each stalled five, enumerate every disc of rim ≤14 containing it and run the list test. On each pass, run the exact reserve LP with columns of at most one interior vertex.
+
+**Stopping rule**
+- **Reserves at ≥90% of stalled sites:** PEEL was the bottleneck. Rebuild rows per 1 and 2 and re-solve. Require the global bound below 3.2 within two rounds, otherwise retire pricing permanently.
+- **A list-passing disc with a certified dual and no reserve:** the strong LIST_LIFT implication is false. That functional becomes the most informative object in the project.
+- **No list-passing disc at rim ≤14 at most stalled sites:** irreducibility already holds for integer five-colouring at computable radius. Stop the discharging route. What remains is one statement, the polynomial Thomassen theorem needed by CONE_CRITICAL.md (chordless, no vertex with three rim contacts, implies a reserve at every perimeter). Give it a fixed budget, then write up the unconditional results and stop.
+
+Do not start the 312,628-mask enumeration before this test.

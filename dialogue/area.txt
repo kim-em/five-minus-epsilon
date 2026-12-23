@@ -1,0 +1,93 @@
+2026-12-22T21:00:05.791Z · commentary
+
+I’ll read the disc-reduction argument and the Lean project conventions before formalizing the area theorem.
+
+2026-12-22T21:04:12.445Z · commentary
+
+The proof now reduces strict child perimeter to the discounted defect bound and derives strict child area from the face count. I’m checking that Lean accepts both reductions and the induction that uses them.
+
+2026-12-22T21:05:19.504Z · final answer
+
+Implemented [FiveMinus/Area.lean](lean/FiveMinus/Area.lean). `FiveMinus.Area.exists_bounded_reserve` proves the bounded reserve theorem from the critical skeleton extraction and triangulated-disc counting identity.
+
+The proof derives strict child area and perimeter, then telescopes the interior-order bound by strong induction. Lean verified the file with `autoImplicit=false`. The main theorem uses only Lean’s standard axioms.
+
+2026-12-22T21:06:01.019Z · commentary
+
+I’ll check the existing recurrence and density lemmas, then use them to formalize the five-colour argument.
+
+2026-12-22T21:07:44.051Z · final answer
+
+Implemented [FiveMinus.five_colour](lean/FiveMinus/Five.lean:37) from the Euler bound and closure under planar contraction. The degree-five case uses a missing edge between two neighbors to get strict positivity by deletion–contraction.
+
+`lake build FiveMinus.Five` passed. Lean reported only its standard axioms.
+
+2026-12-22T21:34:05.617Z · commentary
+
+I’ll inspect how the repository represents continuous drawings and look for a contraction proof that preserves that definition.
+
+2026-12-22T21:41:23.385Z · commentary
+
+The round-ball construction avoids any regularity assumption on the original arcs. I’m checking the Lean lemmas for moving one endpoint, taking the last exit, and preserving disjointness when the clipped arcs are assembled.
+
+2026-12-22T21:45:14.391Z · final answer
+
+Proved [FiveMinus.contractionClosed](lean/FiveMinus/Contraction.lean:316) for the existing continuous-arc definition of planarity. The proof moves the endpoints into a ball disjoint from nonincident edges, then redraws the retained incident arcs from the merged vertex to their last exits.
+
+`lake build FiveMinus.Contraction` passed. Lean reported only its standard axioms.
+
+2026-12-22T21:45:44.439Z · commentary
+
+I’ll compare the continuous-drawing and sphere-map interfaces, then coordinate with the other proofs that need the triangulation bridge.
+
+2026-12-22T22:02:46.924Z · commentary
+
+The radial redraw now compiles. It preserves the vertex positions and gives each incident edge a distinct straight segment inside its vertex ball. I’m working on the face-incidence argument and the combinatorial proof that the resulting rotations lie on a sphere.
+
+2026-12-22T22:23:03.227Z · commentary
+
+The orientation double-cover proof now compiles. I’m checking the face-incidence argument that rules out four boundary vertices and supplies the triangular data needed by that proof.
+
+2026-12-22T22:36:20.044Z · commentary
+
+The induced-subdrawing proof compiled, so the four-vertex argument can use the original drawing’s radial neighborhoods. The final build is still running under heavy shared-host I/O load.
+
+2026-12-22T22:48:47.914Z · commentary
+
+The radial drawing and orientation construction have checked. Lean is checking the final maximality proof and the four-cycle tests, which use contraction to preserve the supported drawing.
+
+2026-12-22T23:02:52.310Z · final answer
+
+Implemented and checked the retained-map orbit counts, including the exact identity `orbitCount (M.rot * S.partialRev) = S.map.faceCount + Nat.card S.Isolated`. The Euler argument builds against these lemmas. [Retention.lean](lean/FiveMinus/Retention.lean) · [RetentionFaces.lean](lean/FiveMinus/RetentionFaces.lean)
+
+Proved the forward and backward rotation formulas for zero or one deleted spoke. For `P.core`, discarded spokes correspond to `P.pins`, and a corner lies on an outer walk exactly when its original predecessor was discarded. A vertex with one pin therefore has at most one outer corner. [RetentionSpokes.lean](lean/FiveMinus/RetentionSpokes.lean) · [RetentionDisc.lean](lean/FiveMinus/RetentionDisc.lean) · [RetentionGaps.lean](lean/FiveMinus/RetentionGaps.lean)
+
+The maximal-planar triangulation and both four-cycle plans also build. The theorem audits reported only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:17:28.255Z · final answer
+
+Implemented and checked `P.mapIncidences` from the actual interior rotation system. It numbers vertices, outer visits, and long faces by `Fin`, and proves the edge partition, Euler identity, and face counts. It takes the local split, short-face, and flat-exclusion witnesses as inputs. The constructor requires positive interior order because `MapIncidences` requires a component. [InteriorCountsMap.lean](lean/FiveMinus/InteriorCountsMap.lean:37)
+
+Also checked the adapters from intact short faces and restored splitting configurations. The axiom audit reported only `propext`, `Classical.choice`, and `Quot.sound`. [InteriorCountsShort.lean](lean/FiveMinus/InteriorCountsShort.lean:27) · [InteriorCountsSplit.lean](lean/FiveMinus/InteriorCountsSplit.lean:87)
+
+2026-12-22T23:20:29.759Z · final answer
+
+Proved `C.overlap h i simple e f hx hy`. A shared edge has two cut copies of the same original dart, so one orientation of its left-side copy lies on the rim face. The boundary numbering gives the required `cycleGraph` adjacency. [CutOverlap.lean](lean/FiveMinus/CutOverlap.lean:48)
+
+The module builds. The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:29:04.648Z · final answer
+
+Proved that reversing and numbering a cut preserves its `Split.Filling` data. `Disc.LeftCutInduction.right` now derives right-side induction for cycle indices in any universe. [CutReverse.lean](lean/FiveMinus/CutReverse.lean)
+
+With simplicity and minimum interior degree five, `LeftCutBound.shortCuts` and `LeftCutBound.retainedVertices` turn the larger-order left-cut bound into the short-cut hypothesis and both exclusion hypotheses.
+
+The module builds. The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:39:00.596Z · final answer
+
+`S.fillingInduction_of_leftCuts ind` supplies the induction hypothesis for every restored inner filling using its strict edge-count bound. [ChargesRestoredInduction.lean](lean/FiveMinus/ChargesRestoredInduction.lean:18)
+
+The deep and single five-spoke constructions now identify the original darts, vertex labels, and triangular sectors. The single-contact construction also identifies the rim spoke. `ChargesSingleWitness` builds against these interfaces. [InteriorCountsSpokes.lean](lean/FiveMinus/InteriorCountsSpokes.lean)
+
+The axiom audit reports only `propext`, `Classical.choice`, and `Quot.sound`.

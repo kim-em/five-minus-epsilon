@@ -1,0 +1,58 @@
+Fable review 7 · 2026-12-22T07:49:56.273Z
+
+Request
+
+Please identify the reviewing model. Give a concise strategic second opinion on the whole GOAL.md theorem, especially what could actually close it. See RESULTS.md, SHIFTED_HEIGHT.md, TWO_RING_CUT.md and FAN_CERT.md selectively. New strategy replaces the old obstacle. In a scalar minimal sphere set q=12-2d, F(Y)=sum_Y q - boundary edge count, λ=max F(Y)/|Y|>0, X inclusion-minimal maximizer. Every proper nonempty U in X has sum_U(q-outdegree-λ)+e(U,X minus U)>0. Thus clipped potential on X with ANY antisymmetric bias |p|≤1 has an unconstrained minimum modulo translations by coercivity via level sets, satisfying q_i+sum clip(h_i-h_j-pij)=λ everywhere in X (outside infinite). At min h=0, q_i-sum p_ij≥λ. Use link_offers.py transfers from fives toward highs with capacity 2d-12, topping up proportionally to unused unit capacity at each high. Forces 121 first rings at a minimum and 3047 minimal sets of required second-ring fives in link_masks.py, of which 482 currently have pointwise polynomial certificates assuming simple annuli. Folded and remaining cases open. density_spheres.py shows exact examples where old obstacle selected a root admitting no pointwise reduction anywhere in B2, density moves root to reducible place. Criticize this plan. What is the most decisive next test or different global approach? Seek a realistic endgame and concrete falsification criteria. Please keep under 900 words.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only. Nothing was run (no execution tool) and the Codex log was unreadable (search denied). Payment values below are my hand calculations from `link_offers.py` and DENSITY.md.
+
+## Verdict
+
+The density selection is sound and better than the obstacle, but the 3,047-case list does not use it. As written, that list is an ordinary discharging claim, and the repo's own three spheres show it cannot be completed at radius two. My odds for the full theorem by this route are under 10%.
+
+## Checked by hand
+
+- **Selection:** strictness for proper U, coercivity modulo translation, equality on X, and residual ≥ λ at every minimum all hold for any fixed p.
+- **Top-up:** it spends exactly c = 2d−12 when f > c, so highs end at residual ≤ 0 and minima are fives.
+- **One addition:** only subsets of X are used, so the maximum may be taken over any down-closed family of sets.
+
+## Criticisms
+
+1. **Heights are unused.** `DENSITY.md:157` says the counts use only positive residual, which Euler gives without X, λ or h. Certifying all 3,047 would prove every positive-residual five reducible.
+2. **That claim fails at radius two.** Vertex 0 in each sphere of `density-spheres.json` has positive residual under the topped-up rule:
+   - 57575: two sevens with f=3, B=1, each paying 1/2, total 1.
+   - 57566: one such seven, total 1/2.
+   - 55766: one seven with f=2, total 1.
+
+   Each passes the wheel filters and matches the empty mask, since unmarked positions are unrestricted. Their two-balls are certified inert, so those cases have no pointwise certificate on any allowed removal set. So 482 of 3,047 is not a progress measure. "Density moves the root" is a global fact about 74-vertex spheres with λ = 24/74, and the enumeration cannot see it.
+3. **No margin, and the rule flattens the potential.** λ ≥ 24/n only, so local tests run at rate 0. Lower bounds on heights then come only from negative-residual vertices, and exact top-up puts every crowded high at exactly 0.
+4. **Two transfer rules in the code.** `admissible` iterates heights with base `supply` at high spokes, while `link_masks.arc` uses topped-up payments. Top-up raises incoming at highs, so base heights overstate lower bounds at the topped-up root. This is harmless today only if the 132 → 121 drop is purely the 565 filter. The rate sweep and any future height pruning inherit it.
+5. **Folds are structural.** A folded walk is a separating four- or five-cycle through the centre with two fat sides (ANNULUS). Enumerating quotients of every patch redoes the whole library.
+6. **Auditability.** `link_masks.py` is golfed, star-imports, and rests on one `Counter` assert. The directory is not under git, so which p produced which count cannot be reconstructed.
+
+## Decisive next test
+
+**First, a cheap check.** Run the rate-0 lower-bound iteration, with the single topped-up p and unknown exterior, on the three B3 patches around vertex 0. I expect vertex 0 to survive.
+
+**Then the adversarial search.**
+- **Core:** freeze B3 of vertex 0 (37 vertices plus the colour witness).
+- **Search:** anneal the exterior by flips on spheres of 150 to 300 vertices, keeping the wheel filters and extendability of the witness.
+- **Objective:** make vertex 0 the density minimum.
+- **Control:** steer the minimum onto an arbitrary reducible five with the same budget.
+
+Criteria:
+- **Kill:** one audited sphere whose density minimum has an inert two-ball. Radius two is then dead for the selection itself. Repeat with an inert-B3 core; a second kill ends pointwise rooted certificates for this p.
+- **Survive:** 20 seeds of 10⁶ proposals fail while the control succeeds. Then extract which height bound, at which radius, excludes vertex 0 at rate 0, and make that the pruning rule. If no finite-radius bound does it, the selection is real but not locally usable, which is equally fatal for enumeration.
+
+## Different lever
+
+- **Tune p against inertness.** Any local antisymmetric p is allowed, including on six and high-high edges. Solve an LP over transfer types against the inertness oracle (`check_colours`, generalised). The constraint is that every known inert rooted patch has residual ≤ 0, or a forced height sum above its residual. Four-colour rules are built this way, reducibility first. The current table is not selective: 46% of filtered second walks pay under two, and the k=2 entry of zero at sevens is what leaves the 57575 centre unpaid.
+- **Remove folds structurally.** Maximise density over subsets of R = V minus the closed neighbourhood of a marked five. Then F(R) = Σdᵢ − 23 ≥ 2, so λ_R > 0. That makes the PENTAGON class (no separating four-cycles) available, at the cost of roots near the mark. I have not checked that the scalar reductions carry over to that class.
+
+## Endgame
+
+- **Sequence:** one tuned p, then the density root, then lazy enumeration through ring three with degree-range certificates and height pruning under that same p. Polynomial certificates come last.
+- **Go:** a Knuth estimate on 30 random open cases gives a median under 10⁴ leaves, 95% of probes close within ring three, and no completed inert B3 passes the height test at radius five.
+- **Abandon:** kills persist after two rule patches. What remains is non-pointwise certificates (identities valid only on Kempe-closed exterior vectors), where inert planes stop being obstructions.

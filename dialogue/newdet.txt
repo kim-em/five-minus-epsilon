@@ -1,0 +1,11 @@
+2026-12-23T00:41:31.674Z · commentary
+
+I’ll inspect the existing determinant and width proofs to identify where the rewrite can reuse the current Lean interfaces.
+
+2026-12-23T00:45:40.211Z · commentary
+
+Lean now checks that the distinguished empty column saves one power of the column norm in the determinant bound. It also verifies that the integer reserve stays positive at the closed left endpoint.
+
+2026-12-23T00:52:30.898Z · final answer
+
+Implemented and compiled the integer determinant bounds, positive reserve identity, and closed-endpoint transfer. Independently verified the fully expanded loopless theorem signature and the exact endpoint in Lean. The exact, rounded, and qualitative theorems use only `propext`, `Classical.choice`, and `Quot.sound`.

@@ -1,0 +1,76 @@
+Fable review 5 · 2026-12-22T05:06:01.254Z
+
+Request
+
+Review the strategy per the attached prompt.
+
+Give a strategic second opinion on proving GOAL.md, not a list of minor lemmas. Read WEIGHTED_RING.md, HALF_CORE.md, TIGHT_FOUR.md, PEEL.md, STAR_BRANCHES.md, WHOLE_PERIOD.md and other notes as helpful. Our current best approach is to force one overloaded degree 7–19 supplier by one simultaneous payment round and equal residual shares, then prove every such neighbourhood has a bounded reduction by adaptive enumeration and terminal branch certificates. The improved rule passes 52 finite-demand infinite examples, the balanced periodic example overloads but admits two mergers. We are now trying specific two-supplier fives with both suppliers degree seven. Even a simple 16-terminal example extending all integer five-colourings has a 137331-column branch LP. Is this the right direction? Find fatal gaps, propose the most promising route(s) to the WHOLE theorem with explicit quantifiers, and design one decisive cheap experiment with stop/go criteria. Be critical of enumeration feasibility and offer a structurally different alternative. Separate proof from speculation. Keep under 1300 words. State your model.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only, nothing run. The Codex log was not readable (permission denied), so this rests on the repo notes and the four earlier reviews.
+
+## Verdict
+
+The accounting is sound, but "overload ⇒ bounded certificate" is still the whole theorem, and I put it under 10% in its present form. You are paying for exact leaf certificates before knowing the tree closes, under a rule with zero slack that has never been attacked.
+
+## Checked by hand (proof)
+
+- **HALF_CORE:** f = 24 initially, elimination is monotone, and equal splitting forces an overload.
+- **WEIGHTED_RING:** each share is at most its weight in both residual cases, and 10d/7 > 2(d−6) exactly when d < 21, with d = 20 excluded by w ≤ 28.
+- **TIGHT_FOUR rule:** Euler still forces an overload after discarded surplus, since residual demand is at least n₅ minus the capacity of removed suppliers.
+- **Weighted stars are pointwise too.** On a non-extending exterior colouring every B vanishes and the split terms are ≤ 0, yet the combination would be ≥ R > 0. So the ODD_WINDOW obstruction covers STAR_BRANCHES, and no branch LP of any size beats an inert plane.
+- **Kempe at x = 5.** P(T) = −t·P(T−v) + Σᵢ Dᵢ at any five v. At x = 5 the Kempe injection gives rainbow ≤ D₁₃ + D₂₄, hence Σᵢ Dᵢ ≥ P(T−v)/2. A counterexample needs Σᵢ Dᵢ ≤ t·P(T−v).
+
+## Fatal gaps
+
+1. **Zero slack.** The raised payment leaves the central seven at exactly 1 on all 20 ring examples (`TIGHT_FOUR.md:172`). Any further user with positive residual overloads it, and `TIGHT_FOUR.md:155` lists three such types with nothing proved. Prediction, untested: a nonadjacent tight user whose other supplier is a wall is unmarked, gets 1/2, and gives load 3/2 on an inert plane.
+2. **Base rate.** Equal shares, OFFERS, cutoff 17, cutoff 24 and plain half units each fell to a wall plane. The 52 passes are on planes built against those predecessors. Nothing has been searched against the current rule.
+3. **No selection in flat regions.** WHOLE_PERIOD overloads 16 of 24 high orbits with no Euler deficiency. The open step must therefore cover essentially every non-uniform balanced neighbourhood, and PERIODIC_TESTS still has 22 of 94 roots unresolved at radius three. A lazy enumeration cannot use "one reduction per graph".
+4. **The hypothesis is not a ball property.** Whether another supplier J was removed, or raised its payment, depends on J's two-ball at degree up to 71. In an enumeration these become free labels that certificates cannot use. The class to certify is every hub whose users could overload under some labelling, which is far larger.
+5. **Cost.** LP rows are Riordan numbers: 30,537 at 14 terminals, 227,475 at 16, 1.73M at 18, 13.4M at 20. SEPARATED needed 1,352 branches for one all-six word at 14 terminals. A hub of degree nine or more with its users has a ring near 20, so degrees 9 to 19 must die by counting, not certificates. My judgment: the margin 12 − 4d/7 makes that realistic only above about 15, leaving 8 to 14 with no plan.
+
+## Routes, with quantifiers
+
+Target: ∃ t₀ > 0 such that no scalar-minimal T exists for 0 < t ≤ t₀.
+
+**A (current).** ∃ rule ρ, radius R, size N and a finite library such that:
+- (A1) ∀T ∃H with load_ρ(H) > cap(H). Proved, with 7 ≤ d(H) ≤ 19.
+- (A2) ∀T ∀ overloaded H, some library certificate lies in B_R(H) and depends only on the degree-capped ball. Open.
+
+**B (recommended): split A2.**
+- (B1) Integer statement, no polynomials: ∃ρ, R, N ∀T ∀ overloaded H ∃U ⊆ B_R(H), |U| ≤ N, such that every proper five-colouring of T−U extends over U. This is necessary for A2 by the pointwise argument, and should be checkable per ball in seconds.
+- (B2) ∃ t₀ such that each of the finitely many (U, ring) types in the proof of B1 has a certificate. Finite, parallel, done last.
+
+Design ρ against the B1 oracle, the way four-colour rule sets are tuned with the reducibility checker in the inner loop. If B1 cannot be closed, no LP helps. If it closes, the price of B2 is known before paying it. The risk is extendable but uncertifiable types; measure that rate on the roughly 600 models already certified.
+
+**C.** Kempe-type certificates, described below.
+
+## Decisive experiment (days, no LP)
+
+Run an adversarial inert search against the current rule.
+
+- **Generator:** the annular construction in `split_obstructions.py`, hubs of degree 7 to 9, one-hub and two-hub cores (to realise tight fives between two sevens), at most 16 low vertices, walls of degree 11 and 24.
+- **Filters:** every proved exclusion, then the current rule overloading some supplier of degree 7 to 19.
+- **Oracle:** for each connected U in the low core, search for a proper colouring of its neighbours with no extension. Handle walls by the outermost-vertex argument, and audit hits through ring four as `triple_window.py` does.
+- **Search:** exhaust the small parameters, then anneal on overload.
+- **Record:** for each overloaded core, the smallest extendable U and its terminal count.
+
+Criteria:
+- **Stop:** one audited overloaded inert plane refutes the rule for the entire library. Patch at most twice; a third kill ends rule-patching with pointwise certificates.
+- **Go:** at least 10⁴ distinct overloaded cores, none inert, smallest extendable U at 14 terminals or fewer in 95% and never above 16. Then Knuth-estimate the leaf count at degrees 7 and 8, and build if it is under 10⁵.
+- **Between:** none inert but typical rings of 17 or more. B1 is then plausible and B2 unaffordable, so take the certificates to route C.
+
+Until this reports, I would stop certifying further two-supplier-five lemmas.
+
+## Structurally different alternative (speculation)
+
+Every inert plane obstructs pointwise arguments only. By the Kempe identity above, the theorem says exactly that a Kempe-type lower bound survives on (5−t₀, 5) at one five. Pointwise extension is just one way to certify it.
+
+The algebraic form of Kempe exchange is the set of planar linear relations among boundary partitions. These are the Birkhoff–Lewis ring equations, or Temperley–Lieb at loop value √x, which is generic and positive definite for x > 4. As far as I can see the library never uses them: `STAR_BRANCHES.md:63` and the refine rule insist on noncrossing outputs.
+
+Proposal: keep crossing outputs and rewrite them into the noncrossing basis by the planar relations. Such certificates hold for exterior vectors, not individual colourings, so they do not imply pointwise extension and walls stop being inert. The rule then no longer has to dodge inert planes, and a crude rule with real slack might suffice.
+
+Test on the MIXED_WINDOW core: 10 internal vertices, 14 terminals, 30,537 rows, provably beyond every current certificate.
+- **Go:** the LP with crossing columns is feasible at t = 10⁻⁶. That would be the first non-pointwise reduction and would change the plan.
+- **Stop:** it is infeasible, with a dual vector that survives adding all fillings with at most three interior vertices.

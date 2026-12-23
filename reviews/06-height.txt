@@ -1,0 +1,61 @@
+Fable review 6 · 2026-12-22T06:44:40.794Z
+
+Request
+
+Assess prospects for a complete theorem in GOAL.md. Current best strategy in TWO_RING_CUT.md: least maximiser of F gives bounded degrees, strict cut conditions and a simultaneous clipped-height zero. Prove every such zero forces a bounded patch with PEEL reductions (possibly multiple mergers), screening by integer extension first. All sampled residual periodic roots pass at radius four. Previous fixed-height method fails by PRESSURE_WALL.md. Read those notes, consult others selectively. Please criticize the logic and feasibility, try to break the whole strategy, give your strongest alternative route and a decisive experiment with abandonment criteria. Seek ways to avoid proving too strong a rooted lemma. Focus on the whole theorem. Concise response please. Identify model.
+
+Response
+
+**Reviewer: Claude Fable 5.2 (`claude-fable-5-2`).** Read-only. Nothing was run (this session has no execution tool), so `two_ring_cut.py` and `clipped_height.py` were read for logic only. The Codex log was not readable (search denied).
+
+## Verdict
+
+The selection is sound and is the first one that excludes wall planes for free. The open implication is still the whole theorem, and the periodic evidence does not test it. My odds for a complete theorem by this route are about 5%.
+
+## Checked by hand
+
+- **Cut and height:** identity (1), the degree consequences, coercivity, existence of a zero, "a zero is a five with o ≤ 1", and validity and monotonicity of (3) all hold.
+- **Two-ring checker:** the transition accounting matches the note, including the unselected-spoke bound and the 3n/2 ≤ 3n−12 step.
+- **Two additions:**
+  - F is supermodular, so any W whose nonempty subsets all satisfy (1) lies in X.
+  - Every component of X contains a zero, so the rooted lemma must hold in every component.
+- **Shape of what two rings leave open:** for a disc W with b boundary vertices and ∂ outgoing edges, F(W) = 12 + 4b − 3∂. Positive components are therefore caps under a few hubs of degree at least 12.
+
+## Where the logic is thin
+
+1. **The cut is idle in the hard regime.** X = V unless some U has Σ_U(12 − d_i) ≤ 2e(U), which needs a dense cluster of highs. In balanced soups the hypothesis is only "v is a minimum of a clipped Poisson potential".
+2. **No uniform margin.** δ = 1/(n+1) vanishes in limits. On every balanced periodic plane meeting the unit cut condition, the minimal supersolution has a zero five that survives (3) at every radius. So the lemma asserts that every such plane contains a certified reduction. By compactness, it holds for some R iff no reduction-free admissible plane has a five with limiting estimate zero.
+3. **The samples carry no information about selection.**
+   - Each of the 104 tori should have at least one exact root, yet at most 8 lie among the 89 branch misses.
+   - So at least 92% of true roots already had a radius-three branch, against a base rate of 97.2%: no measurable enrichment.
+   - The survival rate of (3) over all fives was never reported.
+   - A minimum counterexample has zero hits anywhere, while these samples are 97% reducible, and 100 of them are correlated flips.
+4. **Integer screening is nearly vacuous here.** `ANNULAR_EXTENSION.md:135` shows the all-six 19-patch extends. Extension only detects walls, which the cut already removes; the binding constraint is the polynomial certificate.
+5. **PEEL alone is too narrow.** Roots with o = 1 sit beside an undeletable hub, so the library must include the hub-link certificates (FIVE_PATH, LONG_TIPS, THREE_TIPS).
+
+## Attempts to break it
+
+I could not construct a counterexample by hand. The two candidate families I would search are:
+
+- **Self-sustaining caps.** Take a core W of radius at least three with (1) on every subset, inside inert walls. It lies in X whatever the exterior, and is a whole component if the walls are outside X. It then holds a root, and wall-type inertness may survive.
+- **Balanced soups with a robust 5-core.** After k mergers the closure stalls, as in WHOLE_PERIOD for k = 1. Protecting one root orbit per period is far easier for an adversary than protecting all 28 fives.
+
+## Not proving too much
+
+- Monotonicity makes (3) with zero boundary data the sharpest monotone test a ball permits, so the only levers are the charge, the capacities and the library.
+- **Pre-discharge.** The existence proof works for any charge q′ = q − div φ with positive total and any symmetric local capacities. Run the proved transfers (NONFIVE_CUT) first; a zero then needs q′_v > 0. Planes on which the rule is exact have no roots, so the lemma only covers roots where the rule fails and the potential is minimal.
+- Allow finitely many exceptional crystals, each fixed by a rule correction, instead of requiring every balanced plane to be reducible.
+- Conclude "some certificate anywhere in B_R(v)", never "at v".
+
+## Alternative route
+
+My strongest alternative is that hybrid: fixed discharging, then cut and height on the residual, then enumeration at positive-residual roots only. It reuses the discharging corpus, and the height removes the wall planes that killed the overload route. The Kempe ratio bound Rb ≤ C(A+B) remains the only size-free route; I put it at about 2%.
+
+## Decisive experiment
+
+- **Objects:** flip-annealed tori of 64 to 256 vertices, and caps as above, exhausted through radius three.
+- **Roots:** compute the exact minimal solution on each quotient.
+- **Objective:** minimise library hits within radius five of some exact root, using up to three mergers, 40 removed vertices, survivor endings and MULTI_COVER.
+- **Controls:** report P(hit | root) against the base rate, and the survival rate of (3) over all fives.
+- **Abandon:** an audited root with no hit at radius five, stable under doubled budget. Then test it for integer inertness and positive residual under pre-discharge. If it survives both, the lemma is false. Allow two patches; a flip-connected family of killers ends pointwise rooted lemmas.
+- **Go:** 20 seeds of 10⁶ proposals with every exact root hit within radius four. Then Knuth-estimate the lazy enumeration in the style of RADIUS_THREE (226,248 nodes at excess ≤ 3). Build it under about 10⁹ leaves; above 10¹², strengthen the hypothesis first.

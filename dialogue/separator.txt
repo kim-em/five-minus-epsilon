@@ -1,0 +1,83 @@
+2026-12-22T20:59:32.868Z · commentary
+
+I’ll read the interval proof and Lean constants, then formalize the descent in `FiveMinus/Separator.lean`.
+
+2026-12-22T21:02:57.026Z · commentary
+
+Both separator cases now use the same perimeter-to-area estimate to carry the descent. The build is checking the arithmetic and induction.
+
+2026-12-22T21:03:21.956Z · final answer
+
+Formalized separator descent in [Separator.lean](lean/FiveMinus/Separator.lean:135). `boundedDisc_of_separator` takes the separator step as a hypothesis and produces a disc of area at most `N`, perimeter at most `K`, and area greater than `(2*A+1)` times its perimeter.
+
+`lake build FiveMinus.Separator` passed. The theorem uses only Lean’s standard axioms.
+
+2026-12-22T21:08:40.377Z · commentary
+
+I’ll read the four-fives argument and identify the counting and extension steps to formalize.
+
+2026-12-22T21:11:22.379Z · final answer
+
+Formalized the abstract four-fives obstruction in [Four.lean](lean/FiveMinus/Four.lean:132). The proof derives equal adjacent attachment counts by double counting and proves that adding spokes with zero inequality value preserves the star value. It takes the geometric refinements and zero tests as hypotheses.
+
+`lake build FiveMinus.Four` passed. The theorem uses only Lean’s standard axioms.
+
+2026-12-22T21:34:29.131Z · commentary
+
+I’ll inspect the finite-map definitions and the separator interface before choosing a proof strategy.
+
+2026-12-22T21:45:31.085Z · commentary
+
+Lean now checks that every face-set boundary has even degree and that a weighted dual tree has a nearly two-thirds-balanced edge. I’ll connect those results through the sphere’s Euler relation, then use the resulting fundamental cycles for the shortening argument.
+
+2026-12-22T22:02:55.796Z · commentary
+
+The checked proofs now identify the two face sets cut by a fundamental cycle. I’ve also updated the numerical descent to allow the one-unit rounding in the balance bound and the looser length estimate. The values of `A`, `N`, and `K` are unchanged.
+
+2026-12-22T22:41:05.105Z · commentary
+
+The cap construction passes Lean, including the exact vertex count and the correspondence between the disc’s faces and the capped sphere’s old faces. The geometric shortening proof is written, and I’m resolving its remaining Lean checks.
+
+2026-12-22T23:20:37.154Z · final answer
+
+Proved `rotationSystem_separatorStep` for discs in a fixed simple triangulated sphere. It supplies the balanced child or the subdivision required by separator descent.
+
+Proved `shortFaces_of_properCuts` for the numbered interior map. The host-level results also establish that every short cycle through an interior vertex has an empty side, and that a chordless cycle with an empty side is facial.
+
+Both `lake build FiveMinus.MillerDisc` and `lake build FiveMinus.InteriorShortFaces` passed. The main theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:20:52.993Z · commentary
+
+I’ll check the chart and graph-union interfaces, then use them to prove planarity and build the decomposition.
+
+2026-12-22T23:24:45.213Z · final answer
+
+Implemented [ChartJoin.lean](lean/FiveMinus/ChartJoin.lean) with `B.join`, `B.planar`, `B.decomp`, and `B.proper`.
+
+`lake build FiveMinus.ChartJoin` passed. Lean accepted both `rfl` checks for the decomposition projections, confirming that `m` reduces to the chart order and `original` reduces to `ordinary B.graph.edgeFinset`.
+
+2026-12-22T23:24:58.785Z · commentary
+
+I’ll trace the witness and chart interfaces through the critical-region definition, then check the assembled theorem in Lean.
+
+2026-12-22T23:27:53.742Z · commentary
+
+I’ll connect the chart-level four-fives theorem to the critical disc and use host faciality to rule out the case with both diagonals.
+
+2026-12-22T23:31:44.464Z · final answer
+
+Proved [`noFourFives_of_critical`](lean/FiveMinus/CriticalFour.lean:148). If both diagonals are present, the facial triangles force degree three at the first vertex, contradicting degree five. The result supplies the remaining hypothesis of `B.noFourFives`.
+
+Also verified [`criticalRegions_of_step`](lean/FiveMinus/CriticalStart.lean:19), which reroots each retained witness on its chart and applies the local critical-disc step.
+
+Both modules build. The two theorems depend only on Lean’s standard axioms.
+
+2026-12-22T23:31:51.865Z · commentary
+
+I’ll check the exposure and Euler-counting lemmas, then prove the retained sphere, its front, and coverage away from the core.
+
+2026-12-22T23:36:41.369Z · final answer
+
+Proved coverage outside the core, the retained sphere, and preservation of the original front in [FlatSiteSphere.lean](lean/FiveMinus/FlatSiteSphere.lean). The `front_dart_val` lemma identifies each retained front dart with its original chart dart.
+
+`lake build FiveMinus.FlatSiteSphere` passed. The sphere and front proofs use only Lean’s standard axioms.

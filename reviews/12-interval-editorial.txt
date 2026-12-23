@@ -1,0 +1,153 @@
+Fable review 12 · 2026-12-23T00:22:42.401Z
+
+Request
+
+Read proof/interval.tex in full as a first-time human reader familiar with graph theory and chromatic polynomials. Please give a critical editorial report on how to make this a clear compelling research paper. Look at whether important ideas appear first, motivation and narrative, conceptual dependencies and linear exposition, where notation or arguments become hard to follow, and what works well. Give concrete prioritized recommendations with section and line references, an improved section order and a sample short opening roadmap in plain mathematical prose. Flag any substantive mathematical ambiguities separately. Base the review on the manuscript itself, independent of the Lean proof and prior reviews. Do not edit files.
+
+Response
+
+# Editorial report on `proof/interval.tex`
+
+## Verdict
+
+The manuscript reads as a proof certificate, not yet a paper. The argument has a clear three-layer architecture, but the text never states it, and the order is bottom-up with almost no signposting. In the steps I traced I found no arithmetic or logical error, but several conventions the proof depends on are implicit.
+
+Scope: I read only the manuscript and `proof/README.md`, not the Lean development, the Codex log, or prior reviews. I did not run the checker (no shell here).
+
+I re-derived these and they hold:
+- **Identities:** the Euler identity at line 96, and equations (2), (3), (4).
+- **Sections 4 to 7:** the Four fives argument, every discharging inequality in §6, and the counts in §7.
+- **Sections 8 to 10:** the numerical constants.
+- **Certificate counts:** 30,537 is the Riordan number R_14, which counts noncrossing partitions of a 14-cycle with no adjacent pair in a block. The double wheel has 19 internal edges, matching 2^19.
+
+## What works
+
+- **Theorem first (20–27):** the statement comes immediately, with explicit constants.
+- **The 0.8 discount (108–111):** this is the only place a constant is motivated. Use it as the model for 2.9, 0.54, 0.202, 0.235, 0.47, 0.97.
+- **Four fives (158–202):** self-contained and checkable in isolation. The double count giving |B_i| = |B_j| (181–190) is the nicest idea in the paper and is buried in prose.
+- **Single-contact contradiction (404–408):** two applications of the splitting lemma force "at least four" and "exactly two" contacts at the same vertex. It is short and convincing.
+- **Lines 497–503:** saying the unavoidable family is effectively describable but never enumerated is the right framing. It belongs in the introduction.
+- **The figure (251–269):** it sits where the reader needs it.
+
+## Prioritized recommendations
+
+1. **Write an introduction (before line 20).** There is no context: Birkhoff–Lewis (positivity on [5,∞), conjecture for [4,∞)), the zero-free interval literature (Jackson, Thomassen, Royle, Perrett–Thomassen), or what is new. Miller is the only reference. The abstract (17) uses "cone of planar fillings" and "degree-five identification" cold. Drop "We propose a proof" and the banner (14), or say what remains unverified.
+
+2. **Put the three-layer structure up front.** The layers are:
+   - a reserve at 5 survives perturbation of x (§10);
+   - large triangulations contain a bounded disc with a reserve (§8–9);
+   - the Area lemma (§2–7).
+
+   A reader currently discovers this at line 455 ("This is the area estimate needed for the separator argument").
+
+3. **Turn §1 (32–86) into numbered definitions and lemmas.** Two paragraphs carry about fifteen claims. The minimum set:
+   - Definition: filling and its vector.
+   - Lemma: the basis E_p. Cite the Riordan/Catalan count and delete the stack sketch at 58–61.
+   - Lemma: gluing, including the repeated-positions clause at 57–58.
+   - Lemma: the first-repetition identity, displayed as a formula. It is the engine of the paper, used at least seven times, and exists only as prose at 128–136.
+   - Definition: the cone 𝒦_m and reserve.
+
+4. **Define "critical" once, before it is used.** It is used at 70 and 101 and defined at 115.
+
+5. **Announce the proof of the Area lemma.** Line 138 opens a minimal-counterexample argument that runs to line 439 across five sections, with no statement that §4–7 work inside it. Label the unnamed results: the Four fives lemma (158), the Splitting lemma (206–221, already cited by that name at 354, 366, 404), and Propositions (3) and (4). Restate the standing hypotheses in each.
+
+6. **State additivity of D once.** The identity D(G) = d(skeleton) + Σ D(face fillings) is used at 146–154, 276, 314 and 449. It is justified only at 278 by "restoring the path adds two vertices and two edges".
+
+7. **Fix notation collisions.** These cost a first reader real time:
+
+   | Symbol | Meanings (lines) |
+   |---|---|
+   | N | 10^20 (22); face count (90, 95); 10^20 again (465) |
+   | L | N+3 (22, 495, 507); witness functional (77, 115) |
+   | B | R!M^R (23, 516); B_i (161); B_F (273); exposed count (321) |
+   | H | critical subgraph (230); a count (331) |
+   | M | 2^{6L} (23); merged graph (228) |
+   | S | degree excess (328); exterior value (541) |
+   | F | graph (160); face filling (271); F_i (332) |
+   | t | order of a filling (272); contact count (338); 5−x (509) |
+   | x | real variable (26); vertex (208) |
+   | "five" | a degree-5 vertex (90) and the value x=5 ("at five") |
+
+   Line 358 has "five fives". Also give a glossary for spoke, contact, pin, sector, gap, complete, deep, exposed, flank, opposite. "Spokes" at 341 means all edges at v; elsewhere it means edges to the rim.
+
+8. **Restructure the Splitting lemma proof (222–316) into steps.**
+   - a and b are nonadjacent with common neighbours only v and x.
+   - H exists and uses both ends.
+   - J has two enlarged faces.
+   - Identity (2).
+   - A small table of lower bounds on B_F by (t, d(F)).
+   - The cases h≥2 and h=1.
+
+   Mark x, y, z in the figure, and explain j_1, j_2 in the caption.
+
+9. **Present §6 as discharging rules.** Give a table of charges, a table of payer budgets, and three small figures (no gap, one gap, exceptional). State which part of X funds what: λ pays outer gaps, δ+0.8N pays bounded-face gaps, H+S pays vertex payments.
+
+10. **Reorder §10.** The reduction to triangulations (528–535) and the case x>5 (546–549) come after an LP estimate about "the chosen disc" (507). Fix x and split into [5−ε,5] and (5,∞) before anything else.
+
+11. **Make the flat certificate a proposition with a figure.** State: "the double-wheel patch has a reserve realised by tests with at most one interior vertex". Move the file format and checker to an appendix. The checker files sit at the repository root, while `proof/README.md` says to run from `proof/`.
+
+12. **Prose.** Many sentences are telegraphic ("Eliminate t.", "Three chords already suffice."). State the theorem as "there is an explicit ε>0" and move the tower of constants to a remark that says where each one arises.
+
+## Suggested section order
+
+1. Introduction: history, theorem, roadmap, conventions.
+2. Boundary vectors: fillings, basis, gluing, first-repetition identity, cone, reserve (current 32–68, 128–136).
+3. A reserve gives positivity on [5−ε,∞) (current §10), assuming unavoidability.
+4. Unavoidability from a linear area bound (current §9, then §8, with the perimeter-restricted statement).
+5. Critical discs: one definition, existence by separation, inheritance, 2-connectivity, minimum degree five. Statement of the Area lemma and additivity of D (current 70–122, §2).
+6. Proof of the Area lemma:
+   - 6.1 minimal counterexample (138–154)
+   - 6.2 Four fives
+   - 6.3 Splitting lemma
+   - 6.4 discharging
+   - 6.5 single contacts
+   - 6.6 flat patches and conclusion
+7. Appendix A: flat certificate and checker.
+8. Appendix B: constants.
+
+## Sample opening roadmap
+
+> Birkhoff and Lewis proved that P_G(x) > 0 for every planar graph G and every real x ≥ 5, and conjectured the same for x ≥ 4. We show that the bound 5 can be lowered by a fixed positive amount.
+>
+> The proof is a reducibility and unavoidability argument in which reducibility is made quantitative. Fix a disc with k labelled boundary vertices. A graph drawn in the disc, possibly with some pairs of vertices required to be equal, determines a vector recording the number of extensions of each boundary colouring; its entries are polynomials in the number of colours x. A triangulated disc Δ with m interior vertices has a *reserve* at 5 if its vector is a positive multiple a of the vector of the empty disc plus a nonnegative combination of vectors of drawings with fewer than m interior vertices. Gluing the rest of a graph G onto this identity shows P_G(5) is at least a times the value of a smaller graph. Since a is bounded below in terms of the size of Δ alone, the identity persists, with a replaced by a/2, for 5−ε ≤ x ≤ 5.
+>
+> It remains to find a disc of bounded size with a reserve in every large triangulation. We exhibit none. Instead we prove that a triangulated disc of boundary length k with no reserve in any subdisc has at most 10^8(k−3) interior vertices; Miller's cycle separator theorem then produces a bounded disc that violates this bound.
+>
+> The area bound is proved by duality. If a disc has no reserve, a separating hyperplane gives a functional L that is nonnegative on all smaller drawings, zero on a minimal subgraph G, and positive on its proper subgraphs. We call G *critical* and prove the Area lemma: k − 3 minus a weighted count of the non-triangular faces of G is at least 2.9 + 10^{-8}m. In a minimal counterexample, L behaves like a chromatic polynomial at 5 that vanishes on G. Interior degrees are at least five, and at a vertex of degree five every identification of two neighbours has value zero. From this we show that no four vertices of degree five lie on a 4-cycle, that an identified pair can be split apart again with controlled loss, and, by one computer-checked identity, that two adjacent degree-six vertices cannot be surrounded entirely by degree-six vertices. Discharging then bounds m by 60000 times the deficiency.
+
+## Mathematical ambiguities
+
+These are places where a careful reader cannot tell what is being claimed without reconstructing it.
+
+1. **Two definitions of "critical".** Lines 70–86 define it as an inclusion-minimal failure; 115–117 as having a witness. Line 74 says a positive-order critical disc has no chord. That follows only from the convention at 71–72, which the cone does not supply (𝒦_m is defined only for m>0, line 63). Line 146 then re-proves "no chord" for the minimal counterexample, which implies the witness definition permits chords. Pick the witness definition and derive the rest.
+
+2. **What counts as an interior vertex of a test.** Compare "counting them before contraction" (64), "tests may impose equalities by contraction" (117), "contracting spokes through the removed vertex" (132) and "room for at least one new vertex" (169). If the removed vertex counted, the degree-b expansion would have order m and fall outside 𝒦_m. I read contraction as a drawing device only, with equality edges never costing a vertex. Say so.
+
+3. **"We keep the coordinates even at five" (48–51).** This convention carries the most weight and gets the least explanation. The cone, L and the separation live in the formal coordinate space with x set to 5, not in functions on actual 5-colourings. Lines 79–80 need the fact that the extension count of a rim colouring with j colours is polynomial for all integers x ≥ j. Lines 75–77 need two one-line arguments: 𝒦_m is finitely generated, and "reserve" is equivalent to "interior point".
+
+4. **"Singleton partition" (37, 557).** It means all blocks are singletons, but reads naturally as one block.
+
+5. **Line 95.** |E| must include the k rim edges for line 96 to hold, and the identity needs connectivity. "Empty fillings still count the face itself in N" appears only at 273 but is used at 105 and 152.
+
+6. **Scope of the Four fives lemma.** It is proved for the minimal counterexample (it uses empty triangles, 191), not for arbitrary critical discs. "A cycle neighbour j at i" and "the other neighbour of i" (177–178) are ambiguous when the cycle has a chord, which is the case the argument is needed for at 190.
+
+7. **Splitting lemma, statement versus proof.** The proof establishes a dichotomy on h that is stronger than items 1 and 2. "Together at least five rim contacts" means contacts(a) + contacts(b) ≥ 5. That needs a and b to have no common rim neighbour (222–225), which should be said. H is called critical at 231 before positive order is established at 236.
+
+8. **Line 283.** "Stronger contribution" is defined only for t ≥ 1. The t = 0 cases are bounded but never classified.
+
+9. **Discharging bookkeeping.**
+   - Lines 384–386 are the bound 6(0.235) + 2(0.235) for an exposed seven making both ordinary and exceptional payments. This is not recoverable from the text.
+   - "At most 2(λ+H+Q) cases" (401) is an injection into outer-walk visits not at single-contact fives, of which there are l − F_1 = λ+H+Q.
+
+10. **Flat step (429–435, 553–562).**
+    - The identity is computed for 14 distinct positions and applied where positions may coincide. Its only support is the sentence at 57–58, which should be a lemma.
+    - The text never says the weight numerators are nonnegative.
+    - The maps i ↦ i+7, 2−i, 9−i are not shown to be symmetries of the labelled patch.
+
+11. **§8 versus §9.** The claim at 443–445 assumes no reserve in any subdisc. Lines 487–495 retroactively weaken this to subdiscs of smaller perimeter, which is the version actually needed for R = 4^K. State that version in §8.
+
+12. **§9 and §10 details.**
+    - "Both inequalities persist" (478) needs √n > 6.09(2A+1), which is true but unshown.
+    - Miller's hypotheses and the √(8·#vertices) form of his bound should be quoted.
+    - Cramer's rule (514–517) needs the column entries bounded by M.
+    - Line 520 uses t ≤ 1.

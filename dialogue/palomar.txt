@@ -1,0 +1,17 @@
+2026-12-23T00:52:19.689Z · commentary
+
+I’ll check Palomar’s submission instructions and the project’s Lean setup for the private preparation notes.
+
+2026-12-23T00:53:43.365Z · commentary
+
+The workspace’s Lean files currently lack `module` headers, which Palomar now requires. The Lean README also describes an older theorem interface than `Interval.lean`, so I’ll flag both in the release notes.
+
+2026-12-23T00:57:38.905Z · commentary
+
+The metadata now passes the upstream schema. I’ll test the module migration in a separate temporary copy, starting with a certificate shard that uses a custom elaborator.
+
+2026-12-23T01:45:52.969Z · final answer
+
+Completed the module migration in `[scratch]/five-minus-palomar.dfbX8U`. All 818 Lean source headers pass stock Lean’s parser. The staged Lake build, refreshed `Audit.lean`, and Palomar wrapper axiom audit passed on Lean `v4.37.0-rc2`. The wrapper uses only `propext`, `Classical.choice`, and `Quot.sound`. No staged source changed after 01:35:17 UTC.
+
+Verified the original Tau Ceti and Mathlib pins against their canonical branch histories and recorded the nightly alternatives in the [private preparation notes](reviews/palomar-preparation.md). The release’s newer nightly pins and Palomar’s full export and independent replay still require verification.

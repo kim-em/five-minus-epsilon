@@ -1,0 +1,51 @@
+2026-12-22T21:00:26.407Z · commentary
+
+I’ll read the interval proof and the Lean setup, then formalize the counting argument and check the resulting module.
+
+2026-12-22T21:05:30.532Z · commentary
+
+The charge bounds and finite counting lemmas compile. I’m connecting them in one area theorem whose hypotheses identify the remaining geometric steps.
+
+2026-12-22T21:10:05.838Z · commentary
+
+The incidence theorem passes Lean’s source check. I’m running the Lake module build as a second check.
+
+2026-12-22T21:10:37.320Z · final answer
+
+Implemented and source-checked [Discharge.lean](lean/FiveMinus/Discharge.lean:868). The main theorem proves \(D \ge 2.9 + 10^{-8}m\) from finite incidence data. It includes the degree identity, payment bounds, single-contact count, marked-degree bound, and radius-two count.
+
+The planar Euler identity, geometric realization of the local charging configurations, single-contact exclusion, and flat-certificate radius-two cover remain explicit hypotheses. The degree handshake also has a proof from finite edge-endpoint data. The module contains no `sorry`, `axiom`, or `native_decide`.
+
+2026-12-22T21:34:33.464Z · commentary
+
+I’ll check how the current modules represent cyclic neighborhoods and boundary walks, then use those structures to construct the discharging payments.
+
+2026-12-22T21:43:53.152Z · commentary
+
+The payment rule now compiles, including the count at an unexposed seven and the packing of exceptional triples. I’m connecting it to the splitting witnesses and incidence theorem.
+
+2026-12-22T21:58:36.826Z · commentary
+
+The single-contact count now uses the actual outer-walk successor and predecessor, and the face counts come from the face cycles. I’m checking the induced double-wheel proof used to derive the radius-two cover.
+
+2026-12-22T22:13:19.925Z · commentary
+
+The identified graph now has a Lean proof of zero value, and the minimal retained graph has the degree-drop bounds needed to rule out the relevant vertices. The path-smoothing module also checks the rotation splice and matches the faces before and after contraction.
+
+2026-12-22T22:47:57.818Z · commentary
+
+The split now has formal proofs for the identified graph, the two restored turns, and the additive face counts. The remaining work is to connect the local chord and degree facts to the actual fillings and discharge the smaller-disc hypotheses.
+
+2026-12-22T23:02:49.911Z · commentary
+
+The restored skeleton now has a proof of faciality from deletion connectivity. The singleton filling proof also shows that an omitted interior vertex keeps every incident edge when the face is cut out.
+
+2026-12-22T23:32:23.505Z · commentary
+
+The identified disc now has a checked chart that preserves the original rim order. Its critical witness can be rebased along that chart, and the identified disc and restored face fillings all have strictly fewer edges than the host.
+
+2026-12-22T23:39:50.321Z · final answer
+
+Implemented the geometric split through both discharging interfaces. [Deep-five witness](lean/FiveMinus/ChargesDeepWitness.lean:18) and [single-contact pair witness](lean/FiveMinus/ChargesSingleWitness.lean:58) both pass `lake build`.
+
+The proof constructs the identified critical disc, preserves the ordered rim, and applies induction to the strictly smaller identified disc and restored face fillings. Both final declarations depend only on Lean’s standard axioms.

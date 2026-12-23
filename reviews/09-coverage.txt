@@ -1,0 +1,63 @@
+Fable review 9 · 2026-12-22T12:42:56.962Z
+
+Request
+
+User asks whether we actually have a plan to the complete theorem in GOAL.md. Give a concise critical second opinion on our NEW strategy. Read CORRESPONDENCE.md, ONE_SCALE.md, CONE_CRITICAL.md and as needed PALETTE_TRANSFER.md, TWO_CONTACTS.md. We have bounded unavoidable correspondence-colourable discs. Want to lift this to a formal positive reserve at 5 in some subdisc, or directly prove a linear area bound for discs without reserves. Recent progress handles clusters of degree five vertices and strips, but no start on triangular lattice where all degrees six. Assess the feasibility and weakest point of the plan, propose one or two genuinely end-to-end routes, including an incisive test with a stopping rule. Look especially for an argument that works on all-six patches and scales beyond them. Avoid local lemmas without global prospects. Aim for under 900 words.
+
+Response
+
+**Verdict.** No, not yet. You have a reduction that reads as sound to one open implication, and no argument that reaches the cases where that implication is forced. This was a read-only review: I ran no code and did not open the Codex log.
+
+## Weakest point: the lift has no 2D mechanism
+
+1. **Every proved lift is forest-shaped.** Incidence forests, selected trees, components of at most two marked faces, and a pathwidth-2 strip. Marks start at degree ≥ 6, so a disc of isolated fives among sixes and sevens is entirely marked. The proved cases are a thin set.
+2. **Palette transfer cannot fire on any all-six disc.** There `d_J(v) = 6 − r_v` and `f_v = 5 − r_v`, so `d = f + 1` at every vertex, while the rules need `d < f` or `d = f` (`PALETTE_TRANSFER.md:15`). I don't think this is a missing case. Thomassen-style positivity there uses one vertex's reservation against several neighbours at once, which expands into crossing identifications outside K. Trees never meet this.
+3. **The area route hits the same wall.** A lattice row unzips by neutral tripods (u on a,b,c, then x on u,c,d, and so on) with d constant. The zero tests in TRIPOD_PAIR need the zero deletion coefficient at degree five; at six it is −1 (`TRIPOD_PAIR.md:123`). So inequality (2) on flat discs is the flat lift again.
+4. **The hypothesis is uncheckable at scale.** Correspondence-passing quantifies over all matchings. No all-six passing disc is exhibited in the files I read: the 12-patch fails and the 19-ball is undecided. The lift must be a theorem, never a catalogue.
+
+Audit items:
+- The Postle–Smith-Roberge parameters are used at equality (`CORRESPONDENCE.md:32`); check their hypotheses are non-strict.
+- The formal-diagram comparisons "modulo zero terms" are prose only; the scripts check scalar identities.
+
+## The flat case is one finite statement
+
+Coverage needs a single reserve subdisc. So the flat problem is: **some all-six lattice disc D0 has a reserve at five.**
+
+- **The lift conjecture forces it.** The radius-100 lattice ball has m = 30,301 > 50(k−4) with k = 606, so it contains a passing subdisc.
+- **The architecture nearly requires it.** In a sphere whose twelve fives are far apart, every bounded disc is all-six or contains one five.
+- **A reserve does not need the correspondence test.** The 12-patch passes the list test and is a legitimate candidate.
+
+Nobody has run the reserve LP on any of these. That is the gap, more than any missing lemma.
+
+## Route 1: reserve as the reducibility notion on the Inoue et al. unavoidable set
+
+A reserve is exterior-independent, so their unavoidability theorem can replace both your coverage and the lift. D2834 or D0 handles flat regions. Three obligations:
+
+- **(a) One exact LP per configuration.** Ring 14 gives about 30,537 coordinates (proper noncrossing partitions, Riordan numbers, from memory).
+- **(b) Ring embedding.** Their Lemma 3.1.
+- **(c) Short separating cycles.** CONE_CRITICAL gives reserves for rims ≤ 5, but with constants depending on an unbounded interior. You need an innermost, bounded-size argument for a uniform ε.
+
+**Test T1**, on four patches:
+
+| Patch | Interior | Rim | Coordinates |
+|---|---|---|---|
+| D2834 | 10 | 14 | ~30k |
+| 12-patch | 12 | 15 | ~83k |
+| Five-centred radius-2 ball | 16 | 15 | ~83k |
+| 19-ball | 19 | 18 | ~1.7M, ~145k after D6 |
+
+1. Check ordinary five-extension on each. It is necessary and cheap.
+2. Maximise a in `B(5) − a·1 ∈ K` by column generation. Columns: deletion and identification descendants of the patch to depth 3, all fillings with ≤ 3 interior vertices, and equality indicators. Price with the dual.
+
+**Stopping rule.**
+- **Any a\* > 0:** rationalise and verify exactly. D0 or its one-five analogue exists. Run the whole catalogue next. Route 1 lives if D2834 or D0 passes and the failures are few enough to absorb by re-discharging. If more than about 10% fail extension or the LP, the fix is an extra ring, which pushes rims past 18 and out of LP range; stop Route 1.
+- **All four a\* ≤ 0, and each dual survives pricing against 10⁶ random smaller fillings:** stop work on hub-cluster lemmas. A flat reserve then needs rim > 18, which only a structural theorem can reach. Record in GOAL.md that there is no plan.
+- **19-ball passes the correspondence test but has such a dual:** treat the lift as likely false in 2D. The dual is only heuristic evidence, since restricted columns cannot prove non-membership.
+
+## Route 2: structural, conditional on T1
+
+If T1 succeeds at two sizes, compare the certificate supports. A stable row-by-row pattern would suggest the right inductive object is a joint planar state on the whole front, with the lattice row operator preserving a cone of such states modulo lower order. Per-vertex weights (K_v, W_v) cannot express this, for the reason in point 2. Thomassen's induction is degree-blind, so this form could scale past all-six.
+
+Kill test: three lattice rows, lengths 3 to 6. If no bounded-size front state reproduces the LP optimum, drop it.
+
+Without a degree-six zero test or a joint-front invariant, further tripod or two-contact lemmas are local work with no global prospect.

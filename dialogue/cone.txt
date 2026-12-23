@@ -1,0 +1,113 @@
+2026-12-22T20:59:56.258Z · commentary
+
+I’ll inspect the interval proof and the Lean project, then formalize the cone witness in `FiveMinus/Cone.lean`.
+
+2026-12-22T21:03:33.589Z · commentary
+
+The separation and interpolation proofs compile. I’ll check the axiom dependencies and adjust the finite-test theorem to accept complements expressed as conical combinations.
+
+2026-12-22T21:03:56.176Z · commentary
+
+I’ll connect reserve membership to nonnegative coefficients indexed by the tests, with a strictly positive coefficient at the specified index.
+
+2026-12-22T21:05:38.319Z · final answer
+
+Implemented and verified the cone separation and coefficient bridge in [Cone.lean](lean/FiveMinus/Cone.lean). `exists_test_witness` gives a normalized functional that is nonnegative on the test cone and vanishes on the target, given a positive second evaluation. `hasReserve_testCone_image_iff` identifies a reserve at index `k` with nonnegative indexed coefficients and a strictly positive coefficient at `k`, including when tests repeat.
+
+The file compiles with `autoImplicit=false`. The witness and bridge depend only on Lean’s standard axioms.
+
+2026-12-22T21:08:36.313Z · commentary
+
+I’ll formalize the flat certificate’s residual calculation and check that it produces a reserve in `FiveMinus.Cone`’s API.
+
+2026-12-22T21:10:42.431Z · final answer
+
+Implemented [FiveMinus/Flat.lean](lean/FiveMinus/Flat.lean). The Lean proof turns a positive signed residual balance into a reserve and shows that a positive integer balance stays positive after scaling. The concrete certificate totals are inputs to the lemmas.
+
+`lake build FiveMinus.Flat` passed. Both lemmas depend only on Lean’s standard axioms.
+
+2026-12-22T21:12:55.609Z · commentary
+
+I’ll formalize the minimal-rank argument and check how the critical witness restricts along a linear gluing map.
+
+2026-12-22T21:14:19.372Z · final answer
+
+Implemented [FiveMinus/Minimal.lean](lean/FiveMinus/Minimal.lean). A target without a reserve yields a critical descendant by minimal rank. The critical witness restricts along an exterior gluing map under the stated compatibility assumptions.
+
+`lake build FiveMinus.Minimal` passed. Both proofs depend only on Lean’s standard axioms.
+
+2026-12-22T21:34:51.126Z · commentary
+
+I’ll inspect the rooted-graph and four-fives APIs, then work out which local properties follow from first repetition and which need planar gluing facts.
+
+2026-12-22T21:40:09.690Z · commentary
+
+The first-repetition proof now uses colour-splitting identities and nonnegativity of admissible tests. I’m turning to the four-cycle argument, where the main checks are which neighbours disappear or merge after each operation.
+
+2026-12-22T21:49:41.274Z · commentary
+
+The deletion chains now derive the zero attachment tests directly from the graph stages. I’ll check the final use of `four_fives_obstruction` and verify the exported theorems.
+
+2026-12-22T21:51:25.212Z · commentary
+
+The four-fives obstruction builds with the graph transformations in place. I’ll now connect those test values to formal boundary vectors by proving the required identities on finite-palette colour counts.
+
+2026-12-22T21:59:44.036Z · commentary
+
+I’ll connect the extracted witness to the named graph tests and check that renumbering preserves the boundary vector and the replacement’s size.
+
+2026-12-22T22:09:15.652Z · commentary
+
+The boundary identities and four-fives proof pass the axiom check. I’m verifying that the witness selects the same vector after an induced subgraph is renumbered.
+
+2026-12-22T22:13:17.682Z · commentary
+
+I’ll formalize the cut-piece factorization and use critical deletion positivity to prove connectedness before and after deleting a vertex.
+
+2026-12-22T22:22:36.771Z · commentary
+
+I’ll build the gluing map between the two boundary spaces and prove that its values agree with the composed fillings’ colour counts.
+
+2026-12-22T22:36:01.366Z · commentary
+
+The palette-count composition proof builds, including when inner rim labels share an exterior name. I’m checking the polynomial continuation and the witness normalization.
+
+2026-12-22T23:02:53.127Z · final answer
+
+Implemented and verified `RimExterior.RestrictionPlan.ofFramedOrdinaryGluing` in [StarGlueFrame.lean](lean/FiveMinus/StarGlueFrame.lean:67). It constructs the target, erased-interior, and proper-subgraph fields from the actual edge sets. The frame supplies admissible indicator forests and first-failed-equality tests for their complements.
+
+The geometric integration must supply the `OrdinaryGluing` edge data and closure under gluing arbitrary inner replacements. `lake build FiveMinus.StarGlueFrame` passed. The main results depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:07:12.550Z · final answer
+
+Implemented `RimExterior.composeReplacement_mem` in [StarGlueReplacement.lean](lean/FiveMinus/StarGlueReplacement.lean:156). It supplies `RestrictionPlan.tests` for `E.annularOutside o ho hi`, given the composed `NoCrossing` proof for each inner replacement.
+
+The proof preserves planarity under gluing and renumbering, derives `Fits` from Euler’s bound, and identifies the replacement vector with the composed vector. It uses `n' ≤ n` and `n' ≤ Fintype.card W + m` for the size bounds.
+
+`lake build FiveMinus.StarGlueReplacement` passed. The axiom audit found only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:13:11.502Z · final answer
+
+Implemented `E.composeInsertion_noCrossing hrim he hgeo R.p R.nc` in [StarGlueNoncrossing.lean](lean/FiveMinus/StarGlueNoncrossing.lean:188). The proof replaces each selected inner equality system by its consecutive-member forest and preserves the outer equality partition. It allows repeated inner boundary names.
+
+`E.ForestAttachmentsCrossFree` matches the geometric interface with `Chords` and at most one earlier and one later neighbour per forest vertex. `lake build FiveMinus.StarGlueNoncrossing` passed. Both composition theorems use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:21:54.482Z · final answer
+
+Implemented [Witness.rebase](lean/FiveMinus/StarRebase.lean:72) and [Witness.reroot](lean/FiveMinus/StarRebase.lean:215). Rebasing keeps the same boundary functional and transports zero and strict positivity through the rim-preserving graph isomorphism. Rerooting applies it to the original witness piece.
+
+`lake build FiveMinus.StarRebase` passed. Both results depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-22T23:34:04.044Z · final answer
+
+Implemented chart-level test admissibility, minimum interior degree five, and the four-fives obstruction in [ChartTests.lean](lean/FiveMinus/ChartTests.lean). `CriticalFour` uses the obstruction and discharges its diagonal hypothesis from short-cut induction.
+
+[Chart.pinSplit](lean/FiveMinus/ChartPin.lean:207) returns the restored split geometry and the named pin result, with `R.identified = T.H.mapNames B.num` for rebasing.
+
+`lake build FiveMinus.ChartPin` passed. The main results use only `propext`, `Classical.choice`, and `Quot.sound`.
+
+2026-12-23T00:02:08.252Z · final answer
+
+[FlatHole.excluded](lean/FiveMinus/FlatConcreteChecked.lean:54) now takes only the witness, contraction closure, and size bound. It uses the checked patch trace, admissible symmetric tests, and certified row identities.
+
+The stock Lake build checked all 30,536 residual codes. The final exclusion passed in the isolated build and depends only on `propext`, `Classical.choice`, and `Quot.sound`.
