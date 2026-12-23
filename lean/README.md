@@ -24,7 +24,7 @@ and the Mathlib and Tau Ceti revisions in [lake-manifest.json](lake-manifest.jso
 ```sh
 lake exe cache get
 LEAN_NUM_THREADS=3 lake build
-lake env lean Audit.lean
+python3 audit.py
 ```
 
 The first command fetches cached Mathlib dependencies. Limiting concurrency
@@ -32,7 +32,11 @@ helps with memory use during the large certificate checks. The project
 includes all its certificate data in Lean. It requires no separate data
 generator, optimisation solver or C++ executable.
 
-[Audit.lean](Audit.lean) prints definitions and axiom dependencies. It
+[audit.py](audit.py) runs the commands in [Audit.lean](Audit.lean)
+with private proof bodies loaded, then checks each list of axioms.
+Lean's module view can display a private Mathlib theorem as an axiom.
+The driver loads the same compiled proof modules using an ordinary
+import so that Lean follows the dependencies of these theorems too. It
 also checks the order of the quantifiers, the larger numerical width with
 real powers, and the closed endpoint. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.

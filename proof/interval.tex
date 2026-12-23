@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[portrait,margin=27mm]{geometry}
+\usepackage[portrait,hmargin=27mm,vmargin=26mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,microtype,tikz,enumitem,hyperref}
 \hfuzz=0pt
@@ -26,14 +26,21 @@
 \newcommand{\val}{\operatorname{val}}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries\color{ink} The $5-\epsilon$ colour theorem}
+{\LARGE\bfseries\color{ink} The $5-\epsilon$ colour theorem}\\[5pt]
+{\large Kim Morrison}
 \end{center}
 
 \textbf{Abstract.} We prove the $5-\epsilon$ colour theorem, for an explicit
 $\epsilon = 10^{-10^{10^5}}$. The proof is fully formalized in Lean.
 This manuscript has been written by Astra 6.3 and Fable 5.2 under loose
 supervision by Kim Morrison, and may contain AI slop. You may want to have
-your AIs explain it to you rather than reading it yourself!
+your AIs explain it to you rather than reading it yourself!\footnote{The
+available transcripts for the agent sessions for this paper
+\href{https://github.com/kim-em/five-minus-epsilon/tree/4cd7d71356f69670a06efa2dcf5fcf89c58f208a}{have been archived}.
+At advertised API prices, the recorded Codex tokens would have cost
+\$1,167.91. We're missing usage records for the fourteen Claude
+reviews, but estimate that these were only a small fraction of the
+Codex usage.}
 
 The chromatic polynomial $P_G(n)$ counts the number of $n$-colourings of
 a graph $G$. As the name suggests, it is a polynomial in $n$, with degree
@@ -1219,8 +1226,8 @@ identity. It does not assume the output of the standalone checker.
 \clearpage
 \section{Where to find the proofs in Lean}\label{sec:lean}
 
-\href{https://palomar-registry.org/}{\textbf{Palomar}}
-\texttt{[ID pending]}. Start with the
+\href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000092\&version=1}{\textbf{Palomar}
+\texttt{PALOMAR-2026-12-23-000092 v1}}. Start with the
 \href{https://github.com/kim-em/five-minus-epsilon/blob/main/lean/FiveMinus/Challenge.lean}{Comparator challenge file}.
 It uses Mathlib's \texttt{SimpleGraph} and
 \href{https://github.com/TauCetiProject/TauCeti/blob/main-2026-12-21/TauCeti/Combinatorics/SimpleGraph/Coloring/ChromaticPolynomial/Basic.lean}{Tau Ceti's \texttt{SimpleGraph.chromaticPolynomial}}.

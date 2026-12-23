@@ -29,6 +29,16 @@ sources:
     note: >-
       The revised companion paper states the same uniform positivity theorem
       and the same explicit width as the selected Lean declaration.
+  - title: "Reducible Configurations"
+    authors: [Y. Inoue, K. Kawarabayashi, A. Miyashita, B. Mohar, C. Thomassen, M. Thorup]
+    type: catalogue
+    id: "https://github.com/near-linear-4ct/reducible-configurations/blob/main/D/D2834.conf"
+    location: "Configuration D2834"
+    relationship: adapts
+    license: MIT
+    note: >-
+      D2834 supplies the ten-vertex patch in the flat case. The positive
+      replacement and the Lean proof of its certificate were developed here.
   - title: "Chromatic polynomials"
     authors: [G. D. Birkhoff, D. C. Lewis]
     type: article
@@ -69,19 +79,33 @@ status:
 automation:
   methods:
     - method: agent
-      models: []
+      models: [gpt-6.3-astra, gpt-6.2-sol]
       framework: Codex
       tool_setup: >-
         Lean 4, Lake, Mathlib and Tau Ceti, with local development and
         audit commands and generated certificate data embedded in Lean.
       cost:
         spend_usd: not tracked
-      prompting_notes: "Human-directed development and checks."
+      prompting_notes: >-
+        Kim Morrison directed the research. Astra developed the argument,
+        computed certificates, wrote Lean proofs and ran the verification.
+        Sol agents contributed Lean proofs, improved estimates and independent
+        mathematical and formalization audits.
+    - method: agent
+      models: [claude-fable-5-2]
+      framework: Claude Code
+      prompting_notes: >-
+        Fable reviewed proof strategies, mathematical arguments and exposition
+        and contributed to drafting the manuscript.
   spend_usd: not tracked
   notes: >-
     AI assistance was used in preparing the formalization. Astra 6.3 and
     Fable 5.2 drafted the revised companion manuscript under supervision
-    by Kim Morrison. Certificate data are embedded in Lean source, with separate generation and cross-check
+    by Kim Morrison. The recorded model names identify the systems used. More specific
+    model build identifiers are unavailable. The archived Codex usage
+    corresponds to USD 1,167.91
+    at standard API prices. Usage data for the fourteen Claude reviews are
+    unavailable. Certificate data are embedded in Lean source, with separate generation and cross-check
     programs. The Lean proof checks the numerical identities over that data.
 
 fidelity:
