@@ -3,7 +3,9 @@
 For every finite simple planar graph $G$ and every real $x \ge 5-\epsilon$,
 we have $P_G(x)>0$, with $\epsilon=10^{-10^{10^5}}$.
 
-[Palomar v1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000092&version=1) · [Research transcripts](https://github.com/kim-em/five-minus-epsilon/tree/transcripts) · [Read the paper](proof/interval.pdf) · [Read the Lean statement](lean/FiveMinus/Challenge.lean) · [Follow the proof in Lean](lean/PROOF.md)
+[Hexagon publication](https://hexagonmath.org/2612.06522v1) · [Read the paper](proof/interval.pdf) · [Palomar verification (v1)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000092&version=1)
+
+[Read the Lean statement](lean/FiveMinus/Challenge.lean) · [Follow the proof in Lean](lean/PROOF.md) · [Research transcripts](https://github.com/kim-em/five-minus-epsilon/tree/transcripts)
 
 The same width works for every graph. Section 10 proves a stronger bound.
 The [main Lean file](lean/FiveMinus/Interval.lean) gives both bounds and
