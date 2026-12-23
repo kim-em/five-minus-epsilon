@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The 5-ε colour theorem"
+  description: >-
+    The chromatic polynomial of every finite planar simple graph is strictly
+    positive at every real argument at least 5 − ε, for the common explicit
+    width ε = 10^(−10^100000). The proof uses bounded local replacements in planar
+    triangulations and a finite certificate for the case of a local patch
+    in which the relevant vertices all have degree six.
+  authors:
+    - Kim Morrison
+  license: Apache-2.0
+  responsible_maintainers:
+    - Kim Morrison
+
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05C15", "05C31"]
+
+sources:
+  - title: "The 5-ε colour theorem"
+    authors: [Kim Morrison]
+    type: paper
+    license: CC-BY-4.0
+    location: "proof/interval.tex in the submitted repository"
+    relationship: formalizes
+    note: >-
+      The revised companion paper states the same uniform positivity theorem
+      and the same explicit width as the selected Lean declaration.
+  - title: "Chromatic polynomials"
+    authors: [G. D. Birkhoff, D. C. Lewis]
+    type: article
+    location: "Transactions of the American Mathematical Society 60 (1946), 355–451"
+    relationship: background
+    note: "Establishes positivity for real arguments at least five."
+  - title: "Planar triangulations with real chromatic roots arbitrarily close to four"
+    authors: [G. F. Royle]
+    id: "arXiv:math/0511304"
+    type: paper
+    relationship: background
+    note: "Gives examples with real chromatic roots approaching four from below."
+  - title: "Finding small simple cycle separators for 2-connected planar graphs"
+    authors:
+      - Gary L. Miller
+    type: article
+    location: "Journal of Computer and System Sciences 32 (1986), 265–279"
+    relationship: background
+    note: "Source for the cycle-separator method used in the argument."
+
+status:
+  scope: >-
+    The Comparator theorem uses Mathlib’s SimpleGraph on a finite vertex
+    type and Tau Ceti’s integer chromatic polynomial, evaluated in the
+    reals. The standalone IsPlanar predicate uses an injective placement of
+    vertices and simple continuous arcs for adjacencies, with disjoint
+    interiors avoiding the vertices. The quantified bound is uniform over
+    the graphs and real arguments. The development includes the local
+    replacement argument and the Lean-checked finite certificate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: FiveMinus.Palomar.five_minus_epsilon
+      file: lean/FiveMinus/Solution.lean
+      comparator_config: lean/comparator.json
+
+automation:
+  methods:
+    - method: agent
+      models: []
+      framework: Codex
+      tool_setup: >-
+        Lean 4, Lake, Mathlib and Tau Ceti, with local development and
+        audit commands and generated certificate data embedded in Lean.
+      cost:
+        spend_usd: not tracked
+      prompting_notes: "Human-directed development and checks."
+  spend_usd: not tracked
+  notes: >-
+    AI assistance was used in preparing the formalization. Astra 6.3 and
+    Fable 5.2 drafted the revised companion manuscript under supervision
+    by Kim Morrison. Certificate data are embedded in Lean source, with separate generation and cross-check
+    programs. The Lean proof checks the numerical identities over that data.
+
+fidelity:
+  divergences: >-
+    The paper and selected Lean declaration have the same finite simple
+    graph convention, real evaluation, explicit width and closed endpoint.
+    The declaration uses Tau Ceti’s chromatic polynomial. The development
+    also proves the stronger explicit width derived in Section 10.
+
+review:
+  status: self-assessed
+  notes: >-
+    The workspace includes a Lean audit file for theorem statements and
+    axiom dependencies. The paper-facing comparison uses the standalone
+    planarity predicate and uses Tau Ceti’s chromatic polynomial directly.
+
+alignment:
+  namespace: FiveMinus
+  statements:
+    - source: "Section 1, How far below five?"
+      lean: FiveMinus.Palomar.five_minus_epsilon
+      module: FiveMinus.Solution
+      status: proved
+      note: >-
+        The standalone simple-graph statement is supplied by
+        FiveMinus.chromaticPolynomial_pos in FiveMinus.Interval and uses the
+        width stated in the paper.
+    - source: "Section 1, planarity hypothesis"
+      lean: FiveMinus.Palomar.IsPlanar
+      module: FiveMinus.Solution
+      status: defined
+      note: >-
+        An injective placement in the real plane with simple continuous arcs
+        for the edges, compatible under reversing endpoints. Path interiors
+        avoid vertices, and interiors of distinct undirected edges are disjoint.
+
+acknowledgements: "Lean 4, Mathlib and Tau Ceti."

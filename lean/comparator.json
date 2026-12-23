@@ -1,0 +1,7 @@
+{
+  "challenge_module": "FiveMinus.Challenge",
+  "solution_module": "FiveMinus.Solution",
+  "theorem_names": ["FiveMinus.Palomar.five_minus_epsilon"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

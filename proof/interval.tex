@@ -1,0 +1,1313 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[portrait,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,microtype,tikz,enumitem,hyperref}
+\hfuzz=0pt
+\vfuzz=0pt
+\pdfpageattr{/Rotate 0}
+\pdfinfoomitdate=1
+\pdftrailerid{\pdfmdfivesum file{interval.tex}\pdfmdfivesum file{results.tex}}
+\definecolor{ink}{HTML}{15445B}
+\definecolor{rust}{HTML}{A54229}
+\hypersetup{pdfpagelayout=OneColumn,pdfstartview=FitH,pdftitle={The 5-ε colour theorem},colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink}
+\setlength{\parskip}{.34em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,topsep=4pt}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem*{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\val}{\operatorname{val}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} The $5-\epsilon$ colour theorem}
+\end{center}
+
+\textbf{Abstract.} We prove the $5-\epsilon$ colour theorem, for an explicit
+$\epsilon = 10^{-10^{10^5}}$. The proof is fully formalized in Lean.
+This manuscript has been written by Astra 6.3 and Fable 5.2 under loose
+supervision by Kim Morrison, and may contain AI slop. You may want to have
+your AIs explain it to you rather than reading it yourself!
+
+The chromatic polynomial $P_G(n)$ counts the number of $n$-colourings of
+a graph $G$. As the name suggests, it is a polynomial in $n$, with degree
+and coefficients depending on the graph $G$. Famously, whenever $G$ is
+planar the evaluation at $n=4$ is positive, and by the much
+easier five-colour theorem its evaluations at all integer $n\ge5$
+are also positive.
+
+We can, of course, evaluate a polynomial at non-integer values. In fact,
+Birkhoff and Lewis showed that all real
+evaluations at $x\ge 5$ are positive \cite{BL}. (Evaluating at a real number may
+seem unnatural, but it is not so crazy: the chromatic polynomial at
+$n=q^2+2+q^{-2}$ is the evaluation of the graph in the quantum skein
+theory for $U_q(\mathfrak{so}_3)$, and $x\ge4$ corresponds to evaluation
+at real $q\ge1$ \cite{FK}.)
+
+Famously, the positivity of the chromatic polynomial in the open interval
+$(4,5)$ has been a wide open problem \cite{Royle,Survey}. I learnt about
+the problem from Noah Snyder and Greg Kuperberg \cite{Snyder} and have
+unsuccessfully thought about the problem over the years \cite{Talk}.
+
+\section{How far below five?}
+
+Throughout, graphs are finite and simple.
+
+\begin{theorem}\label{thm:main}
+For every planar graph $G$ and every real $x\ge 5-\epsilon$,
+where $\epsilon=10^{-10^{10^5}}$, we have $P_G(x)>0$.
+\end{theorem}
+
+In the skein convention of \cite{FK}, for connected
+$G$ the closed dual diagram gives $P_G(x)/x$, so one multiplies the
+trace by $x$ to recover $P_G(x)$.
+
+For each individual graph continuity gives us a little room to the
+left of five. The trouble is that the room might shrink to zero as
+the graph grows. At the other end of the interval, Gordon Royle
+constructed planar triangulations with real chromatic roots approaching
+four from \emph{below} \cite{Royle}.
+
+\subsection*{Where the uniformity comes from}
+
+Suppose we can replace the inside of a cycle by a nonnegative
+combination of patches with fewer interior vertices. If this works
+at our chosen $x$, we can hope to prove positivity by induction.
+We will find replacements at five, and ask for one extra feature.
+Some positive weight must go to leaving the inside completely empty.
+That weight is a \emph{reserve}.
+
+Here is how to spend it. Suppose that, as we move away from five, we
+need to subtract a small amount whenever two boundary colours agree.
+We can instead add that amount whenever they differ and subtract it
+unconditionally. The reserve pays for this last subtraction.
+Section~\ref{sec:continuity} shows that for a finite family of
+replacements we can choose a single interval on which this works.
+
+How do we know a finite family will do? We prove that a triangulated
+disc containing no replaceable subdisc has at most a constant times
+as many vertices inside as on its boundary. A cycle separator then
+cuts a large triangulation down to a bounded disc that violates
+this inequality. It must therefore contain a replacement.
+
+The hard part is the linear bound. We pass to a minimal obstruction
+and identify two neighbours of a vertex of degree five. The useful
+move is to run this operation backwards. Splitting the identified
+vertex back into a path enlarges exactly two faces. Estimating their
+contributions separately puts strong restrictions on the degrees of
+nearby vertices. Counting degrees then deals with everything except
+flat patches of the triangular lattice. A single computer-checked
+identity takes care of those.
+
+The argument for existence is complete by Section~\ref{sec:flat}.
+Section~\ref{sec:width} gives the explicit width. Appendix~\ref{sec:cert}
+explains how to check the computation. Appendix~\ref{sec:lean} lists
+the corresponding Lean declarations.
+\section{What the outside can see}\label{sec:tests}
+
+Fix a cycle $C$ of length $k$ bounding a closed disc. Its labelled
+vertices, in cyclic order, form the \emph{rim}. A \emph{filling} is
+a graph drawn in the disc. An edge can ask its ends to be equal or
+to be different. Repeated constraints count once, and contradictory
+constraints give zero. The rim edges always ask for different colours.
+Ordinary edges ask for different colours too. The \emph{order} of a
+filling is the number of vertices strictly inside the disc, before
+any equality constraints are contracted. The empty filling consists
+of the rim alone. A subdisc includes everything on and inside a simple
+cycle. We call a filling \emph{ordinary} when all its edges require
+different colours. An \emph{ordinary disc} is a simple plane graph
+with outer cycle $C$ and ordinary edges. It is triangulated if all
+its inner faces are triangles. Its
+\emph{area} is the number of those triangles.
+
+Fix a proper colouring of the rim. At a positive integer $n$ large
+enough to supply these colours, a filling counts extensions to its
+interior using $n$ colours. We want to keep the information needed to
+compute these counts, even when we later put $n=5$.
+
+\subsection{A basis that survives specialization}
+
+A partition of the rim is \emph{noncrossing} if two distinct blocks
+never alternate around the rim. It is \emph{proper} if no block
+contains consecutive positions, including the last and first. For
+such a partition $p$, let $E_p$ require equality within each block.
+Different blocks may have the same colour. The partition into
+one-element blocks gives the constant $\one$.
+
+Join successive elements of each block in linear order by equality
+edges. These edges form a noncrossing forest. Its indicator is $E_p$.
+The complementary indicator $\one-E_p$ is also a sum of fillings of
+order zero. Order the forest edges and stop at the first equality
+that fails, keeping the earlier equalities and putting an inequality
+on that edge. For instance, if the only nonsingleton block consists
+of three positions $a,b,c$, the two terms are $[a\ne b]$ and
+$[a=b][b\ne c]$.
+
+\begin{lemma}[Boundary expansion]\label{lem:basis}
+For every filling $F$ there are unique polynomials $f_p\in\mathbb Z[x]$
+such that, for every integer $n\ge1$ and every proper rim colouring $c$
+with $n$ colours, the number of extensions is $\sum_p f_p(n)E_p(c)$.
+We write $F(x)=\sum_p f_p(x) E_p$ in the \emph{boundary space}, the
+real vector space with basis indexed by proper noncrossing partitions.
+\end{lemma}
+\begin{proof}
+Expand each inequality away from the rim as one minus equality.
+In each term an equality component missing the rim contributes $x$.
+The other components induce a noncrossing partition by planarity.
+If it violates a rim inequality discard the term. This computation
+counts extensions whenever the prescribed rim colours are available.
+
+For uniqueness, evaluate on colourings with equality partition
+exactly $q$, one for each proper noncrossing $q$. The entry at $p$
+is one precisely when $p$ refines $q$. The resulting matrix is
+triangular with diagonal one in a linear extension of refinement
+order. This works at arbitrarily large integers, hence determines
+the polynomials.
+\end{proof}
+
+We specialize the \emph{coefficients} at five, keeping the entire
+basis. A star seeing $s$ distinct rim colours has
+extension polynomial $x-s$. On a pattern with six distinct colours
+its formal value at five is $-1$. The six-colour pattern
+cannot occur on a palette of five. Keeping the formal coordinates
+lets us use the same triangular matrix as $x$ varies, and estimate
+the change in each coefficient separately.
+
+\begin{lemma}[Gluing]\label{lem:glue}
+Fix a real parameter $x$ and an exterior $X$. There is a linear
+map taking $F(x)$ to the value of $X\cup F$ for every filling $F$.
+The target is $\mathbb R$ for a closed graph and the boundary space
+of the outer rim if $X$ is an annulus. The exterior may identify
+positions on the inner rim provided consecutive positions must differ.
+\end{lemma}
+\begin{proof}
+Glue the exterior to the forest for each $E_p$ separately, contracting
+equalities. A loop of inequality gives zero. Extend this prescription
+linearly. At large integer palettes the result counts colourings by
+first fixing the exterior and then extending over the disc.
+The same argument works with prescribed colours on a further outer
+rim. Lemma~\ref{lem:basis} and polynomial identity therefore give
+the asserted map in both the open and closed cases. Repeated positions
+simply restrict the exterior colourings in the same summation.
+\end{proof}
+
+\subsection{Deleting a vertex}
+
+We use the following identity both on closed graphs and inside discs.
+Let $v$ be a free vertex, meaning that all constraints at $v$ are
+inequalities. In a disc take $v$ in the interior.
+Order its distinct neighbours as $u_1,\ldots,u_b$.
+Let $F_{ij}$ be $F-v$ with $u_j=u_i$ and $u_j\ne u_h$ for all $h<i$.
+Then
+\begin{equation}\label{eq:repeat}
+ F(x)=(x-b)(F-v)(x)+\sum_{1\le i<j\le b} F_{ij}(x).
+\end{equation}
+Indeed, start by excluding one colour for each neighbour. Each repeated
+colour restores one choice for every occurrence after its first.
+For each such occurrence $j$ there is a unique first match $i$.
+This proves the formula on large palettes, hence formally.
+All added constraints draw in the vacated star. Slide its centre
+along the spoke to $u_j$ and retain just the required edges.
+The centre is gone, so the order has dropped by one.
+We call \eqref{eq:repeat} the \emph{first-repetition identity}.
+
+\section{Why a reserve suffices}\label{sec:continuity}
+
+\begin{definition}\label{def:reserve}
+For $m>0$ let $\K_m$ be the cone of nonnegative real combinations
+of the vectors at five of all fillings of order less than $m$ on
+the given rim. We call these fillings \emph{tests}. An ordinary
+disc $F$ of order $m$ has a \emph{reserve} if
+\[
+                F(5)=b\one+\sum_i a_i T_i(5),
+         \qquad b>0,\quad a_i\ge0,\quad T_i\text{ tests}.
+\]
+\end{definition}
+
+Only the number of interior vertices has to decrease. We can add
+chords, identify boundary vertices and change the entire triangulation
+inside.
+
+\begin{lemma}[Spending the reserve]\label{lem:spend}
+If $F$ has a reserve, the same tests together with order-zero
+fillings give a nonnegative replacement, with positive empty
+coefficient, throughout some neighbourhood of five.
+\end{lemma}
+\begin{proof}
+Keep $b$ and the $a_i$ fixed. Write
+\[
+ F(x)-b\one-\sum_i a_i T_i(x)=\sum_p e_p(x)E_p.
+\]
+Each $e_p$ vanishes at five. By continuity we can arrange
+$\sum_p |e_p(x)|<b/2$. A positive coefficient already gives a
+test. For a negative one use
+\[
+             -cE_p=c(\one-E_p)-c\one\qquad(c>0).
+\]
+The complements are sums of tests. We have spent at most half
+the reserve.
+\end{proof}
+
+\begin{prop}[Finite unavoidability]\label{prop:finite}
+Suppose every sufficiently large simple triangulation of the
+sphere contains a disc from some fixed finite family of positive-order
+discs with reserves. Then there is a common $\epsilon>0$ for which
+the conclusion of the theorem holds.
+\end{prop}
+\begin{proof}
+First consider $x>5$. By Euler's inequality there is a vertex of
+degree at most five in any nonempty simple planar graph. In
+\eqref{eq:repeat} the deletion has positive coefficient and all
+other terms are smaller planar graphs after contraction, possibly
+with a loop of inequality, which gives zero. Starting with the empty graph of value one, induction
+gives strict positivity. At five we have the five-colour theorem.
+
+For $x$ just below five, take a common closed interval ending at
+five on which Lemma~\ref{lem:spend} works for every family member.
+Shrink it if necessary to keep all small triangulations and graphs
+on at most two vertices positive. There are only finitely many up
+to isomorphism and each has positive value at five.
+
+Fix $x$ in the interval. Among counterexamples choose one with the
+fewest vertices and, subject to that, maximize
+the number of edges. A missing drawable edge $e$ gives
+$P_G=P_{G+e}+P_{(G+e)/e}$, a sum of two positive values by the
+two choices. Thus the counterexample is maximal planar, hence a
+large simple triangulation of the sphere.
+
+Replace the guaranteed disc and glue back the exterior. Each
+term is a smaller planar graph, contributing nonnegatively even
+if contraction creates a loop. The empty filling simply deletes the interior
+vertices and therefore contributes strictly positively.
+This is a contradiction.
+\end{proof}
+
+\section{Finding a bounded replacement}\label{sec:separator}
+
+What could force a finite family to be unavoidable? In a large
+triangular grid the number of vertices in a round patch grows
+quadratically with its perimeter. We will prove that a disc avoiding
+replacements can grow only linearly. A separator lets us exploit the
+discrepancy without assuming that the triangulation looks like a grid.
+
+\begin{prop}[Linear area bound]\label{prop:area}
+Let $A=320$. In a triangulated disc of perimeter $k$ with no
+positive-order subdisc of perimeter at most $k$ having a reserve,
+there are at most $A(k-3)$ interior vertices.
+\end{prop}
+
+We first deduce unavoidability. Sections~\ref{sec:critical}--\ref{sec:flat}
+prove Proposition~\ref{prop:area}.
+Write $a=2A+1$. If a triangulated disc has perimeter $k$ and interior
+order $m$, its area $n$ satisfies $n=2m+k-2$. The proposition therefore
+supplies a positive-order subdisc with a reserve whenever $n>ak$.
+We cut down to a disc of bounded area while preserving this strict
+inequality. We also keep $k\le 10.5\sqrt n$ so that capping the rim
+requires few vertices and the separator stays short.
+
+Set $N=(18a)^2$. Start with a sphere having more than $N$ triangular
+faces and remove the interior of any one face. The resulting disc has
+$n\ge N$ and $k=3$, so the two inequalities hold. Whenever $n>N$,
+cap the disc by joining a new vertex to its rim. The capped
+triangulation has $(n+k+4)/2$ vertices. Put weight $1/n$ on each
+old triangular face and zero weight elsewhere. Miller's weighted
+separator theorem for a $2$-connected plane triangulation on $v$
+vertices gives a simple cycle of length at most $\sqrt{8v}$, with
+at most two thirds of the weight on either side, provided every
+face has weight at most two thirds \cite[Theorem~1]{Miller}.
+Substituting $v=(n+k+4)/2$, we can therefore choose a simple
+cycle of length at most $2\sqrt{n+k+4}+4$ with at most $(2n+1)/3$
+old triangles on each side.\footnote{We allow this rounding because
+Lean proves the separator bound directly, using breadth-first layers
+with integer stride $\lfloor\sqrt{v/2}\rfloor+1$. Its length bound is
+$4\lfloor\sqrt{v/2}\rfloor+4$.}
+
+Put $r=\sqrt n$. Since $A=320$, we have $r\ge 18a=11538$ and
+$k\le 10.5r$. The length $s$ of the cycle satisfies
+\[
+ s\le 2\sqrt{n+k+4}+4\le 2.004r+4\le 2.01r.
+\]
+For the middle inequality, $10.5r+4\le(1.002^2-1)r^2$ already
+holds for $r\ge 11000$. If the cycle avoids the cap vertex, take
+the side away from the cap. All the open cap triangles lie on the
+side containing the new vertex, so the chosen disc consists entirely
+of old triangles, even if its cycle visits the old rim several times.
+Its area is at least $(n-1)/3\ge n/4$,
+and its rim has length at most $s$. Thus the rim is shorter than
+$10.5$ times the square root of the new area. Also
+$a s\le 2.01ar<r^2/4$ since $r\ge18a$.
+
+If the cycle passes through the cap vertex, delete the two
+cycle edges at that vertex. Split the remaining path at each visit
+to the old rim and discard edges already on the rim. At least one
+path remains, since otherwise all old triangles would be on one
+side. Add these paths to the rim. They have distinct endpoints on the rim
+within each path and otherwise lie in its interior. Each splits
+a region into two discs. Each old triangle belongs to one child
+disc, and no child crosses the separator, so its area is at most
+$(2n+1)/3$. In the sum of child perimeters every interior
+separator edge costs twice, giving a total of at most
+$k+2s\le14.52r$.
+
+Let $w$ be a child's area divided by $n$. A perimeter below both
+$10.5r\sqrt w$ and $18rw$ suffices for the two invariants, since
+$18a\le r$. We therefore seek a lower bound on
+$\min(18w,10.5\sqrt w)$ whose sum over the children is large. Take
+\[
+ g(w)=18w-10.3\max(0,w-1/3).
+\]
+For $0\le w\le1/3$, $g(w)=18w\le10.5\sqrt w$. For
+$1/3\le w\le0.667$ it is the line of slope $7.7$ starting at
+$(1/3,6)$. The line is below $10.5\sqrt w$ at both endpoints
+and hence throughout, by concavity. Here $0.667$ includes the
+rounding in $(2n+1)/(3n)$.
+
+The child fractions sum to one. If just one fraction exceeds
+$1/3$, its excess is at most $0.667-1/3<0.334$. If at least two
+exceed $1/3$, their total excess is at most $1-2/3<0.334$.
+Consequently the sum of their perimeter thresholds $rg(w)$ is
+at least $r(18-10.3\cdot0.334)>14.52r$. At least one child has
+perimeter below its threshold and satisfies both invariants.
+
+The area strictly decreases, so the descent ends at a disc
+with $n\le N$ and perimeter at most $K=10.5\sqrt N=189a$.
+By Proposition~\ref{prop:area} this disc contains a positive-order
+subdisc with a reserve and perimeter at most $k\le K$. Its area is
+at most $N$.
+
+Take as our family all simple triangulated discs of positive order
+with a reserve, area at most $N$ and rim length at most $K$.
+The area and perimeter bounds give a bound on the number of vertices,
+so this family is finite up to isomorphism.
+
+\section{Turning failure into a linear inequality}\label{sec:critical}
+
+From here through Section~\ref{sec:flat} we evaluate boundary vectors at five. We want to
+understand a disc that has no reserve. The advantage of using
+\emph{all} smaller tests is that a separating hyperplane then tells
+us the sign of every local modification that reduces order.
+
+\begin{definition}\label{def:critical}
+An ordinary disc $G$ of order $m>0$ is \emph{critical} if there
+is a linear functional $\ell$ on the boundary space such that
+\[
+ \ell(\one)=1,\qquad \ell(\K_m)\ge0,\qquad \ell(G)=0,
+ \qquad \ell(H)>0
+\]
+for every proper subgraph $H$ of $G$ retaining the entire rim.
+We call $\ell$ a witness. At order zero we regard the empty
+filling as having a reserve and any nonempty set of chords as
+critical.
+\end{definition}
+
+\begin{lemma}[Extraction]\label{lem:extract}
+A disc without a reserve contains a critical subgraph on the same rim.
+\end{lemma}
+\begin{proof}
+A chord alone will do if there is one. Otherwise choose an
+inclusion-minimal failure $G$. Write $m$ for its order, which
+must be positive. The cone $\K_m$ is polyhedral. Indeed, after
+labelling the fewer than $m$ interior vertices there are finitely
+many possible lists of constraints up to repetitions. Contradictory
+constraints give zero. The empty filling $\one$ lies
+in the interior of this cone, since $E_p$ and $\one-E_p$ belong
+to it for every $p$. In particular $\one\pm E_p$ both belong to
+it. Having a reserve is therefore equivalent to being interior.
+One direction uses that adding a cone element preserves the
+interior. For the other subtract a sufficiently small multiple of
+$\one$.
+
+Separation gives a nonzero functional nonnegative on $\K_m$ and
+nonpositive on $G$. It is positive on the interior, so normalize
+it on $\one$. If its value on $G$ is negative, interpolate with
+evaluation at the rim colours of an actual five-colouring of $G$.
+This evaluation is nonnegative on all tests, one on $\one$ and
+positive on $G$. Thus we can arrange $\ell(G)=0$.
+Every proper subgraph retaining the rim has a reserve at its own
+order by minimality, or is empty. Its value is strictly positive.
+\end{proof}
+
+\begin{lemma}[Inheritance]\label{lem:inherit}
+Every nonempty subdisc of a critical disc is critical.
+\end{lemma}
+\begin{proof}
+For positive interior order $r$, glue the actual exterior of the
+subdisc to its boundary vectors and apply $\ell$. The exterior
+uses $m-r$ vertices off the original rim, so a test of order less
+than $r$ gives a test of order less than $m$. The empty filling
+on the new rim gives a proper subgraph globally. Divide by its
+positive value. The whole subdisc has value zero and its proper
+rim-preserving subgraphs give proper subgraphs globally. For
+order zero use the chord convention.
+\end{proof}
+
+A positive-order critical disc is 2-connected. A component disjoint
+from the rim factors out as a strictly positive number by the
+five-colour theorem. A piece attached at just one vertex does too,
+since fixing the colour there gives the same number of extensions
+for each of the five choices. These factorizations hold formally by
+colour symmetry on large palettes and polynomial continuation
+(for a single attachment the factor is $P(x)/x$). Removing the
+piece would leave a proper subgraph of value zero.
+
+Every interior vertex has degree at least five. Otherwise
+\eqref{eq:repeat} gives a strictly positive deletion term and
+nonnegative remaining terms. At degree five the deletion
+coefficient is zero, so \emph{every} term in the sum is zero.
+Putting any two neighbours first gives the following useful rule.
+\begin{quote}
+Delete an interior vertex of degree five and identify any two of its
+neighbours. The resulting test has value zero.
+\end{quote}
+Another consequence will be used after a reduction. If a test of
+value zero has a free interior vertex of degree at most four, deleting
+that vertex still gives value zero, by the positive deletion coefficient.
+
+\section{An area budget for a critical disc}
+
+Hereafter a face of a disc means an inner face. Let $k,m$ be the
+rim length and interior order. For a connected disc define
+\[
+ d=|E|-k-3m,\qquad
+ u=\#\{f:|f|\ge4\},\qquad D=d+0.8u .
+\]
+We count all edges, including the rim, and measure a face by the
+length of its boundary walk. All decimals are exact rationals.
+Euler's formula gives
+\begin{equation}\label{eq:potential}
+ D=k-3-\sum_f w(|f|),\qquad
+ w(3)=0,\quad w(j)=j-3.8\quad(j\ge4).
+\end{equation}
+A triangulation has $d=k-3$. Each missing diagonal costs a unit
+of $d$. We give back $0.8$ on each long face to help pay for the
+degree count. This leaves a positive cost even for a quadrilateral.
+
+Call a 2-connected subgraph $J$ containing the rim a skeleton.
+If it cuts $G$ into
+fillings $F$, then
+\begin{equation}\label{eq:add}
+                 D(G)=d(J)+\sum_F D(F).
+\end{equation}
+Every extra edge and every extra interior vertex is counted in one
+filling. An empty filling still contributes $0.8$ if its rim is long.
+
+\begin{lemma}[Critical area bound]\label{lem:critical}
+Every critical disc of order $m\ge2$ satisfies
+\[
+               D\ge 2.83+\rho m,\qquad \rho=1/320.
+\]
+For $m=1$ we have $d\ge2$. For $m=0$ we have $d\ge1$, since
+$d$ counts chords and a critical disc of order zero has at least one.
+\end{lemma}
+
+The singleton bound follows from minimum degree. The intercept
+$2.83$ leaves $0.03$ beyond the two units needed for a singleton
+and the $0.8$ refund on a long face. We shall spend that margin
+when we undo an identification.
+
+\begin{proof}[Proof of Proposition~\ref{prop:area} assuming Lemma~\ref{lem:critical}]
+We prove the stronger bound $m\le A w(k)$ by induction on the
+number of triangles. Order zero is immediate. Otherwise extract
+a critical subgraph on the same rim, taking just one chord if
+available. Write $h$ for its order. By \eqref{eq:potential} and
+the three cases of the lemma,
+\[
+                     h/A+\sum_f w(|f|)\le w(k).
+\]
+Indeed a triangular rim cannot support a nonempty critical disc,
+and for $k\ge4$ we need $D\ge0.8+h/A$. Each face has smaller
+perimeter than $k$. This is clear for a chord, and for positive
+order the sum of face weights is at most $k-5$, whereas a face
+of length at least $k$ costs at least $k-3.8$. Each face also
+contains fewer triangles than the original disc. Induction therefore
+applies inside every face with the required perimeter restriction.
+Adding the bounds gives $m\le h+A\sum_f w(|f|)\le A w(k)$.
+\end{proof}
+
+\subsection{Standing assumptions for the proof of the critical area bound}
+
+\begin{proof}[Proof of Lemma~\ref{lem:critical}]
+Let $G$ be a counterexample
+to Lemma~\ref{lem:critical} with as few edges as possible, over all
+rims and witnesses. Fix its witness $\ell$. We have $m\ge2$.
+The key point is that induction is available both for proper
+subdiscs by Lemma~\ref{lem:inherit} and for critical graphs obtained
+by identification, which need not occur as subgraphs.
+
+Every triangle or quadrilateral other than the rim encloses no
+vertex. Otherwise its subdisc would satisfy $D\ge2$ by induction
+but $D\le1$ by \eqref{eq:potential}. In particular each such
+triangle is facial. Also $G$ has no chord. A chord splits it
+into two discs, with $D(G)=1+D_1+D_2$ by \eqref{eq:add}.
+If only one side has positive order its order is at least two.
+If both do, each contributes at least $2+\rho(m_i-1)$.
+Either way we get the desired inequality.
+
+Every interior vertex has an interior neighbour. Otherwise all the
+edges at some interior vertex would run to the rim, dividing $G$
+into at least five sectors. This skeleton contributes at least two to $d$.
+There is at least one sector of positive order, and each such
+sector contributes at least $2+\rho(m_i-1)$ to \eqref{eq:add}.
+Summing over them again proves the bound.
+
+\section{What can surround a vertex of degree five?}
+
+In the rest of the area argument a \emph{five}, \emph{six} or
+\emph{seven} means an interior vertex of that degree in $G$. A
+\emph{contact} is an edge from an interior vertex to the rim.
+We first use the zero-value rule locally, then use it to make a
+smaller critical disc.
+
+\begin{lemma}\label{lem:four}
+In the minimal counterexample $G$, no four fives form a cycle, even if the cycle has a chord.
+\end{lemma}
+\begin{proof}
+Four interior vertices cannot form a complete graph, since some
+triangle would enclose a vertex. Number the cycle so that 1 and 3
+are nonadjacent. The possible edge $02$ can stay.
+
+Delete the four vertices, leaving $F$.
+Write $B_i$ for the neighbours of $i$ outside the four.
+Let $T(B)$ add to $F$ one vertex joined to the set $B$ of
+attachments. Let $I(p,B)$ require an attachment $p$ to differ
+from all members of $B$. These tests draw by shrinking a spanning
+tree of the cycle to a star and, for $I$, contracting the spoke
+to $p$. They use at most one new vertex.
+
+Delete 0 and identify 1 and 3. The result has value zero. Vertex
+2 has lost a distinct neighbour, so deleting it preserves zero.
+We have obtained
+\[
+                       \ell(T(B_1\cup B_3))=0.
+\]
+On the other hand, for $p\in B_1$ delete 1 and identify $p$ with
+0. Now delete 2 and then 3. Each has degree at most four when
+deleted, since its predecessor is gone and merging two other
+vertices cannot increase its degree. The result gives
+$\ell(I(p,B_0))=0$. An inequality loop gives zero directly.
+Interchanging 1 and 3 gives the same result for $p\in B_3$.
+
+Now $T(B_0)$ is just $G$ with vertices $1,2,3$ deleted. Thus
+$\ell(T(B_0))>0$ by criticality.
+Adjoining a spoke to a new $p\in B_1\cup B_3$ preserves this value,
+since for $B\supseteq B_0$
+\[
+                  T(B)-T(B\cup\{p\})=I(p,B)
+\]
+as boundary vectors. To see that the right side still has
+value zero, refine $I(p,B_0)$ by further inequalities one at a
+time. Each refinement and its complementary equality are
+admissible on the contracted star and hence nonnegative. Removing
+any unwanted spokes can only increase the value by the same
+identity. This contradicts $\ell(T(B_1\cup B_3))=0$.
+\end{proof}
+
+\subsection{Splitting an identification}
+
+Suppose two consecutive triangles meet along an edge from a five $v$
+to a vertex $x$. The other two corners, $a$ and $b$, may be
+identified after deleting $v$. The gain is that we can apply
+induction to a smaller obstruction. The cost is that we have to
+recover the vertices and edges lost in making it. The next lemma
+describes two situations where we can afford this cost.
+
+\begin{lemma}[Splitting]\label{lem:split}
+In $G$, let $v$ be an interior five with neighbours in cyclic order
+\[
+                        a,x,b,y,z .
+\]
+Assume $a,x,b$ are interior and $ax$,$xb$ are edges bounding triangles
+with $v$. Suppose at most one of $y$,$z$ lies on $C$. Then
+
+\begin{enumerate}
+\item $x$ cannot have degree six.
+\item If either $y$ or $z$ is an interior five, $x$ must be a five,
+   $a$ and $b$ both have rim contacts and together have at least five
+   rim contacts. In this case $x$ has exactly two rim contacts and
+   its other neighbours are $a,v,b$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\textbf{Identify the two flanks.}
+The vertices $a$ and $b$ are nonadjacent since otherwise a triangle through $v$
+would separate its neighbours. Their only common neighbours are
+$v$ and $x$. For any other common neighbour $q$, the four-cycle
+$a,v,b,q$ encloses $x$ or at least one of $y,z$, by the order at $v$.
+When $a$ and $b$ have the same colour, the edge $ax$ already enforces the condition
+at $bx$. Delete $v$ and $bx$, then identify $a,b$ along the freed
+path to form a vertex $\bar u$. The resulting plane graph $M$ has
+value zero by first repetition.
+The test imposing $a=b$ has order $m-1$. After contraction $M$
+itself has $m-2$ interior vertices, so every subgraph of $M$
+retaining $C$ also has nonnegative value.
+
+\textbf{Find the smaller obstruction.}
+Choose an inclusion-minimal subgraph $H$ retaining the rim with
+value zero. It contains the merged
+vertex $\bar u$ and has an edge only $a$ can supply and one only $b$ can
+supply. Otherwise $H$ already occurs in $G-v$, with $a$ or $b$
+in the role of $\bar u$ if needed. Such a proper subgraph retaining
+the rim has strictly positive value. The value depends only on the rim-labelled
+graph by the boundary expansion. In particular $H$
+has positive order $h$, is critical with the same witness $\ell$
+and is therefore 2-connected.
+
+\textbf{Restore the path.}
+Restore $\bar u$ to the path $a,v,b$ using the original edges. The two
+sets of incident edges are consecutive around $\bar u$ by the path contraction.
+The resulting skeleton $J$ in $G$ is 2-connected. Deleting $v$ leaves the
+two ends connected via $H-\bar u$, and deleting either end leaves the other
+attached to $H-\bar u$. Deleting any other vertex preserves connectivity by
+contraction of the intact path. Both blocks of edges at $\bar u$
+are nonempty, so there are two transitions between them. They
+belong to different faces of $H$ since 2-connectedness makes the
+face boundaries simple. These
+faces each gain two in perimeter. All other face lengths are unchanged.
+Call the enlarged faces the $x$ side and the $yz$ side according to the
+remaining edges of $v$ inside them.
+
+
+\begin{center}
+\begin{tikzpicture}[scale=.85,every node/.style={font=\small},thick]
+\begin{scope}[xshift=-3.6cm]
+\draw[ink] (-2,1.4)--(0,0)--(2,1.4) (-2,-1.4)--(0,0)--(2,-1.4);
+\draw[ink,dashed] (-2,1.4) to[bend left=23] (2,1.4) (-2,-1.4) to[bend right=23] (2,-1.4);
+\fill (0,0) circle(2pt) node[right=2pt] {$\bar u$};
+\node at (0,1.15) {$j_1$}; \node at (0,-1.15) {$j_2$};
+\end{scope}
+\draw[->,rust] (-1.0,0)--(1.0,0);
+\begin{scope}[xshift=3.6cm]
+\draw[ink] (-2,1.4)--(-1,0)--(-2,-1.4) (2,1.4)--(1,0)--(2,-1.4);
+\draw[ink,dashed] (-2,1.4) to[bend left=23] (2,1.4) (-2,-1.4) to[bend right=23] (2,-1.4);
+\draw[very thick,rust] (-1,0)--(1,0);
+\fill (-1,0) circle(2pt) node[left] {$a$} (1,0) circle(2pt) node[right] {$b$} (0,0) circle(2pt) node[above right] {$v$};
+\draw[gray,thin,->] (0,0)--(0,.62) node[right,ink] {$x$};
+\draw[gray,thin,->] (0,0)--(.58,-.57) node[right,ink] {$y$};
+\draw[gray,thin,->] (0,0)--(-.58,-.57) node[left,ink] {$z$};
+\node at (0,1.24) {$j_1+2$}; \node at (0,-1.24) {$j_2+2$};
+\end{scope}
+\end{tikzpicture}\\
+\small The transition faces have lengths $j_1,j_2$ before the split and gain two edges each. Additional incidences at $\bar u$ are suppressed. The arrows show where the edges from $v$ to $x,y,z$ enter the two faces.
+\end{center}
+
+\textbf{Account for the two enlarged faces.}
+For each face of $J$ let $F$ be its actual filling in $G$, including its
+boundary, $t$ its interior order and $j$ its corresponding old length in $H$.
+Let $B_F=D(F)-0.8[ j\ge4 ]$. Empty fillings have $d$ zero but still
+count the face itself in the long-face count. Equation~\eqref{eq:add} gives
+\[
+         D(G)=D(H)-4+\sum_F B_F,\qquad m=h+2+\sum_F t .          \tag{S}\label{eq:split}
+\]
+Indeed restoring the path adds two vertices and two edges. All
+nonempty fillings are proper subdiscs. On unchanged faces
+$B_F\ge\rho t$, by induction or the chord count.
+
+Each enlarged face contributes at least $2+\rho t-\rho$.
+Moreover it contributes at least $2+0.03+\rho t$ if $t\ge2$ or
+if $t=1$ and $d(F)\ge3$. For positive $t$ this follows immediately
+from induction except when $t=1,d(F)=2$. Then there are just five
+spokes and no chord, so $\#\{\text{long faces of }F\}\ge1$ if the enlarged length is at
+least six. Thus any old discount is paid back. For $t=0$ there are at
+least two chords. On the $yz$ side these are $vy$,$vz$. On the $x$ side
+there is $vx$ and at least one of $ax$,$xb$ missing from $J$, since only
+one representative of $ux$ can be used. That missing edge lies on
+the $x$ side by the two facial triangles at $vx$. With exactly two
+chords a polygon of length at least six still has a nontriangular
+face. Three chords already suffice.
+
+\textbf{If the smaller obstruction has at least two interior vertices.}
+For $h\ge2$ apply Lemma~\ref{lem:critical} to $H$, which has fewer edges than $G$.
+Even one of the two stronger contributions in (S) yields
+\[
+ D(G)\ge 2.83+\rho h-4+4+0.03-\rho+\rho\sum_F t
+       =2.83+\rho m+0.03-3\rho,
+\]
+contradicting the choice of $G$. If $x$ has degree six it is
+absent from $H$, having lost $v$ and one further incidence in $M$. It is
+inside the $x$ side, which then gives the stronger contribution, since
+a singleton $x$ has degree six. If either $y$ or $z$ is an interior five it
+is absent from $H$ after losing $v$. The $yz$ side gives the stronger
+contribution, since in the singleton case there is also a chord
+from $v$ to the other neighbour.
+
+\textbf{The exceptional case.}
+If $h=1$, all vertices of $H$ other than $\bar u$ are on $C$.
+Cancel the old face discounts in \eqref{eq:split} to obtain
+\[
+               D(G)=d(H)-4+\sum_F D(F),\qquad d(H)\ge2.
+\]
+On unchanged faces $D(F)\ge\rho t$. The $yz$ side contains at
+least one interior vertex, since at most one of $y,z$ lies on $C$.
+For $t\ge2$ induction gives $D(F)\ge2.83+\rho t$. For $t=1$
+the edge from $v$ to the other neighbour is a chord, so $D(F)\ge3$.
+
+The $x$ side contains $x$. If it too satisfies $D(F)\ge2.83+\rho t$,
+then $D(G)\ge2-4+2(2.83)+\rho(m-3)>2.83+\rho m$.
+Thus $t=1$ and $d(F)=2$ on this side. The five spokes at $x$
+go to $a,v,b$ and two vertices on $C$. All the edges at $\bar u$
+in $H$ lead to $C$. There are at least five of them and each end of
+the restored path supplies at least one. This proves both restrictions.
+\end{proof}
+\section{Paying for the vertices of degree five}
+
+Euler's formula makes every vertex of degree five cost one unit
+of degree deficit. Near the rim we can offset this by a contact.
+The real difficulty is a five with no contacts. We shall show that
+the gaps in its triangles and the high degrees of its neighbours
+pay for it with a little left over.
+
+\subsection{The available budget}
+
+Let $P$ be the graph induced by the interior vertices. Write $c$
+for its number of components and $l$ for the total length of their
+outer walks. Recall that none of the components is an isolated
+vertex. Each meets the rim by an edge, so none lies inside a
+bounded face of another. An interior vertex with a contact is
+\emph{exposed}, and otherwise is \emph{deep}. Every exposed vertex
+occurs on an outer walk. Set
+\[
+ \lambda=l-\#\{\text{exposed vertices}\},\qquad
+ \delta=\sum_{f\text{ bounded in }P}(|f|-3).
+\]
+In particular $\lambda$ counts all deep outer visits and all but
+one visit per exposed vertex. Bounded faces of $P$ are faces of
+$G$, since the rim is outside them.
+
+Degrees will always mean degrees in $G$. Call a vertex of degree
+at least seven \emph{high}. Let $H$ count exposed vertices of
+degree at least six and put $S=\sum_{v\in P}(\deg_G v-6)_+$,
+where $a_+=\max(a,0)$. Write $F_i$ for the number of fives with
+exactly $i$ contacts. Our budget is
+\[
+             X=\lambda+\delta+H+S+0.8u.
+\]
+The reason for this choice is the exact identity
+\begin{equation}\label{eq:budget}
+                 D=3c+X-F_0.
+\end{equation}
+Indeed $|E(P)|=3m-3c-l-\delta$ by Euler. Since $G$ has no chord,
+the number $t$ of contacts satisfies
+\[
+ d=t-3c-l-\delta,\qquad 2d=t+S-\sum_i F_i .
+\]
+Eliminating $t$ and using $l=\lambda+H+\sum_{i\ge1} F_i$ proves
+\eqref{eq:budget}.
+
+\subsection{What each deep five can collect}
+
+Look at the five sectors between consecutive edges at a deep five
+$v$. Call a sector a \emph{gap} if it belongs to the outer walk
+or a bounded nontriangular face of $P$. A neighbour is \emph{complete}
+if both sectors flanking its edge to $v$ are triangular faces of $P$.
+By Lemma~\ref{lem:split}, a complete neighbour cannot be a six.
+Moreover, if either neighbour two positions away is a five, the
+complete neighbour is itself a five and its two flanks are exposed.
+
+We measure the budget in hundredths, so that a deep five costs 100.
+We will collect at least 106 for each. The numbers 56 and 25 below
+come from a pentagonal face, whose budget is $100(2+0.8)=280$,
+and a seven that can pay four times out of 100.
+With no gaps, a five among the neighbours forces all the others
+to be fives by going around the cycle in steps of two. But $v$
+and three consecutive such neighbours would contradict
+Lemma~\ref{lem:four}. So all five neighbours are high.
+
+With one gap, number the neighbours $0,1,2,3,4$ cyclically with
+the gap between 0 and 1. Positions 2, 3 and 4 are complete.
+In the ordinary case neither 2 nor 4 is a five. Both are high and pay 25 each.
+Neither 0 nor 1 can then be a five, since that would force 2 or
+4 to be one. Only 3 can be a five.
+
+In the exceptional case, either 2 or 4 is a five and hence both
+are. Their common flank 3 is exposed. It cannot be a five, by
+the four-cycle through $v,2,3,4$, so it is high and pays 50.
+Both 2 and 4 have exactly two contacts and their two flanks are
+exposed. Thus $v$ is the unique deep neighbour of each.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Sectors at $v$ & Payments collected & Total\\
+\midrule
+At least two gaps & 56 per gap & at least 112\\
+No gaps & 25 from each neighbour & 125\\
+One gap, ordinary & 56 and 25 from each of two high vertices & 106\\
+One gap, exceptional & 56 and 50 from one high vertex & 106\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Checking that nobody overspends}
+
+We keep track of some unused budget, because we will need to
+count the vertices near the boundary and the long faces. Let $I$
+count, with multiplicity, corners of bounded nontriangular faces
+of $P$ that are \emph{not} at deep fives. Set $J=(I-u)_+$.
+
+\textbf{Gaps.} Outer gaps cost at most $56\lambda$, saving
+$44\lambda$. A bounded face of length $j\ge4$ has
+$100(j-3+0.8)$ available from $\delta+0.8u$. For $j\ge5$
+this pays 56 per corner, saving 56 for every unused corner.
+A bounded quadrilateral has a simple boundary, since its walk
+contains a cycle and the graph is simple. It has at most three
+five corners by Lemma~\ref{lem:four}. Its budget of 180 pays
+for three, leaving at least 56 per unused corner beyond the
+first. There are at most $u$ quadrilaterals, so the total saving
+on bounded faces is at least $56J$.
+
+\textbf{Deep high vertices.} At a deep seven all payments are
+ordinary single payments of 25. Each recipient has at most one
+five neighbour, and the paying edge lies in triangles on both
+sides. Three consecutive recipients in the cyclic order are
+impossible, since the middle one would see both others. Thus at
+most four of seven positions pay (each three consecutive positions
+contain at most two). At degree $j\ge8$ use $25j\le100(j-6)$.
+
+\textbf{Exposed vertices.} An exposed six saves its entire allocation.
+At a high vertex
+charge a single payment to the recipient's position in the cyclic
+order. Charge a double payment to the two positions flanking the
+recipient instead. These are exposed fives whose unique deep
+neighbour is the recipient, so neither can be used twice or
+be a recipient itself. At least one position leads to the rim.
+The cost at degree $j\ge7$ is therefore at most
+$25(j-1)\le100(j-6)+50$. This saves 50 for each of the $H$
+vertices, including the sixes.
+
+Adding gives $106 F_0\le100 X-44\lambda-50H-56J$.
+What remains after paying for the deep fives is
+$Y=X-F_0=D-3c$. In particular
+\begin{equation}\label{eq:saving}
+             6X+44\lambda+50H+56J\le106Y.
+\end{equation}
+
+\section{From the boundary to the flat patch}\label{sec:flat}
+
+\subsection{Counting single contacts}
+
+A five with several contacts is easy to count. Each contact after
+its first contributes to the surplus in the formula for $2d$.
+More precisely, set $Q=\sum_{i\ge2}F_i$ and
+$T=\sum_{i\ge3}(i-2)F_i$. Since each exposed nonfive contributes
+at least one contact,
+\begin{equation}\label{eq:contacts}
+          Q+T\le 2D+F_0-S-H-1.6u .
+\end{equation}
+To count the remaining $F_1$ fives we use splitting a second time.
+
+Consider a five $v$ with one contact, off the bounded nontriangular faces,
+with just one outer visit. Write its neighbours in cyclic order
+as the rim vertex followed by $1,2,3,4$. The outer visit is at
+the sector containing the rim vertex. Thus 1 and 4 are the
+adjacent visits and all three intervening sectors are triangular.
+If 1 and 4 are both exposed fives, apply Lemma~\ref{lem:split}
+at position 2 with opposite five 4, and at position 3 with
+opposite five 1. Positions 2 and 3 each have exactly two
+contacts. The flank sums for $(1,3)$ and $(2,4)$ are at least
+five each, so 1 and 4 each have at least three contacts.
+
+Charge $v$ to its successor visit in this case. A visit has only
+one predecessor, so a first visit at each such high-contact five
+is paid for by $T$. Otherwise charge to an adjacent visit at a
+deep vertex or a nonfive, at most twice per visit. The primary
+visits at exposed nonfives cost at most $2H$. A single-contact
+five with multiple visits can charge one of its own extra visits.
+The extra visits at these three types of vertices are disjoint
+and cost at most $2\lambda$ altogether, counting every deep visit
+as extra. This bounds the single-contact fives off bounded long
+faces by $T+2H+2\lambda$.
+
+\subsection{Marking all defects}
+
+Mark all fives, high vertices, exposed vertices, vertices on outer
+walks, and vertices on bounded nontriangular faces of $P$. Write $U$
+for their number. Count deep fives, multiple-contact fives and
+the single-contact fives just bounded. Add exposed nonfives,
+high vertices and deep outer visits. Every remaining mark is
+covered by $I$, including any single-contact five previously
+set aside. Using \eqref{eq:contacts} and then \eqref{eq:saving},
+\begin{align*}
+ U&\le F_0+Q+T+2H+2\lambda+H+S+\lambda+I\\
+  &\le 2D+2F_0+2H+3\lambda+J\\
+  &=6c+2X+2H+3\lambda+J
+    \le 6c+\tfrac{106}{3}Y.
+\end{align*}
+
+\subsection{The only computation}
+
+Every unmarked vertex has degree six and is surrounded by six
+triangular faces of $P$. To bound the remaining area we need
+only the following local fact. This patch is configuration
+\href{https://github.com/near-linear-4ct/reducible-configurations/blob/main/D/D2834.conf}{D2834}
+in the catalogue of Inoue et al.~\cite{Inoue}. Its boundary is
+the cycle of \emph{outside} neighbours of a ten-vertex patch.
+
+\begin{prop}[Flat replacement]\label{prop:flat}
+In the triangular lattice take two adjacent vertices and all
+their neighbours. The filling on these ten vertices, with all
+their incident edges and the surrounding fourteen-position rim,
+has a reserve at five using tests of order at most one.
+\end{prop}
+
+\begin{center}
+\begin{tikzpicture}[x=1.04cm,y=1.04cm]
+\foreach \i/\x/\y in {0/-1.5/0,1/-1/.866,2/0/.866,3/1/.866,4/1.5/0,5/1/-.866,6/0/-.866,7/-1/-.866}{
+ \coordinate (v\i) at (\x,\y);
+}
+\coordinate (a) at (-.5,0);\coordinate (b) at (.5,0);
+\foreach \i/\x/\y in {0/-2/-1,1/-2.5/0,2/-2/1,3/-1.5/2,4/-.5/2,5/.5/2,6/1.5/2,7/2/1,8/2.5/0,9/2/-1,10/1.5/-2,11/.5/-2,12/-.5/-2,13/-1.5/-2}{
+ \coordinate (p\i) at (\x,.866*\y);
+}
+\draw[ink,thick] (a)--(b);
+\foreach \i in {6,7,0,1,2}\draw[ink,thick] (a)--(v\i);
+\foreach \i in {2,3,4,5,6}\draw[ink,thick] (b)--(v\i);
+\draw[ink,thick] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--cycle;
+\foreach \i/\j/\k in {0/0/2,1/2/4,2/4/5,3/5/7,4/7/9,5/9/11,6/11/12,7/12/14}{
+ \foreach \t in {\j,...,\k}{
+  \pgfmathtruncatemacro{\z}{mod(\t,14)}
+  \draw[gray] (v\i)--(p\z);
+ }
+}
+\draw[rust] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--(p6)--(p7)--(p8)--(p9)--(p10)--(p11)--(p12)--(p13)--cycle;
+\foreach \i in {0,...,13}\node[fill=white,text=rust,inner sep=1pt,font=\scriptsize] at (p\i) {\i};
+\foreach \i in {0,...,7}\node[circle,fill=ink,text=white,inner sep=1.3pt,font=\scriptsize] at (v\i) {\i};
+\foreach \i in {a,b}\fill[ink] (\i) circle (2.6pt);
+\end{tikzpicture}
+
+{\small The double wheel. The eight numbered vertices and the two centres
+are deleted. The fourteen outer positions stay.}
+\end{center}
+
+Appendix~\ref{sec:cert} proves Proposition~\ref{prop:flat} by an exact identity.
+To apply it we use both the six-valency of unmarked vertices and
+the short-cycle exclusions in our minimal counterexample.
+Suppose two adjacent unmarked vertices
+have no marked neighbours. Their links are induced six-cycles, since
+any extra edge would give a nonfacial triangle. They share exactly
+the two triangle tips. An extra edge joining exclusive neighbours
+on opposite links would give a chordless four-cycle through the
+chosen edge. Such a cycle has no interior vertices and would be
+a face, impossible at an unmarked vertex. Thus their closed
+neighbourhoods induce exactly the double wheel.
+
+The outgoing edges occur in the order shown. Indeed at a common
+tip two of the six edges go out and at each other vertex of the
+eight-cycle three go out. Consecutive vertices of the cycle share
+the terminal of their exterior triangle. This terminal lies outside
+the wheel, since the only common neighbour of the pair in the
+induced wheel is the centre of their interior triangle. Consecutive terminals
+in each group are adjacent because the intervening sector is
+triangular. Cut out a thin disc around the wheel with its internal
+triangles. Each exterior position can be reached along the original
+outgoing edges, even if two nonconsecutive positions lead to the
+same vertex. Equivalently, route each position out along a separate
+equality edge and contract it. All consecutive inequalities are
+already present. Lemma~\ref{lem:glue} thus applies to the fourteen
+positions without requiring fourteen distinct vertices.
+
+The witness is strictly positive on the deletion, and nonnegative
+on every replacement since at most one vertex is put back for ten.
+Proposition~\ref{prop:flat} contradicts its vanishing on $G$.
+
+\subsection{Finishing the area bound}
+
+Let $U_1$ be the unmarked vertices adjacent to a mark and $U_2$
+the other unmarked vertices. The preceding argument says precisely
+that $U_2$ is independent. At a vertex of $U_1$ choose a marked
+neighbour. Neither it nor its two flanks in the triangular link
+can be in $U_2$. Of the remaining three consecutive neighbours
+at most two can be in $U_2$. Counting edges between the two sets
+gives $6|U_2|\le2|U_1|$.
+
+Since all fives are marked, the sum of degrees of marks is at most
+$6U+S-F_0\le6U+Y$. This bounds $|U_1|$. Consequently
+\[
+ m\le U+\tfrac43|U_1|\le9U+\tfrac43Y
+   \le54c+\tfrac{958}{3}Y\le320(D-2.83).
+\]
+For the last step use $D=3c+Y$, $c\ge1$ and $Y\ge0$.
+This contradicts our choice of $G$, proving
+Lemma~\ref{lem:critical}.
+\end{proof}
+
+Propositions~\ref{prop:area} and
+\ref{prop:finite} now give a uniform interval.
+
+\section{How much of an interval?}\label{sec:width}
+
+Write each boundary vector as a column with one entry per proper
+noncrossing partition. To make the continuity argument quantitative,
+we need to bound the number of entries and the change in a column
+as we move away from five. The bounds must hold for every test.
+
+\subsection{Three symbols per boundary position}
+
+Put the $k$ positions in linear order. In each block draw an arc
+$(i,j)$ between successive members. Shorten it to $(i,j-1)$.
+Since adjacent positions have different colours, no arc collapses.
+The shortened arcs form a noncrossing partial matching on $k-1$
+positions. Indeed, a new collision would require an arc starting
+at $j-1$ and ending beyond $j$, crossing the original arc.
+Shortening preserves nesting and separates arcs that shared an
+endpoint. Thus each position is unused, opens an arc or closes
+one. A stack recovers the matching and lengthening recovers
+the partition.
+
+The first position cannot close and the last cannot open. Since
+$3\le k\le K$, the dimension is bounded by
+\[
+               q=4z,\qquad z=3^{K-3}.
+\]
+It will be convenient to state the final estimate with the full
+ternary count $R=9z=3^{K-1}$. The saving at the endpoints lets
+us use especially simple bounds for the columns.
+
+\subsection{Two uniform estimates}
+
+Put $L=N+3$. A patch with at most $N$ triangular faces has at
+most $L$ vertices including its rim, since the first triangle
+has three vertices and each subsequent triangle in a connected
+traversal adds at most one. Its tests have fewer vertices. A
+triangulated sphere with at most $N$ faces satisfies the same
+bound by Euler. After removing duplicate constraints and discarding
+contradictions we have at most $3L$ edges.
+
+Write $\|\cdot\|_1$ for the sum of absolute coefficients in the
+equality basis. For a filling $F$ in this size range and
+$0\le t\le1$,
+\begin{equation}\label{eq:norms}
+ \|F(5)\|_1\le 40^L,\qquad
+ \|F(5)-F(5-t)\|_1\le t\,64^L .
+\end{equation}
+Indeed the edge expansion has at most $2^{3L}$ terms, each a
+signed monomial of degree at most $L$ times an indicator. At five
+its magnitude is at most $5^L$. For the change use
+$5^j-(5-t)^j\le t6^j$, proved by induction from
+$5^{j+1}-(5-t)^{j+1}=5(5^j-(5-t)^j)+t(5-t)^j$.
+This gives $2^{3L}6^L\le64^L$. For a closed graph the same
+argument bounds the absolute change in its chromatic polynomial.
+
+\subsection{Keep the common denominator}
+
+Take a reserve identity and combine repeated columns, keeping
+the empty filling as representative for its column. We can assume
+the columns with positive weight are independent. Given a dependence,
+move the weights along it in a direction that does not decrease the
+empty weight. If that weight stays fixed, choose the sign to
+decrease some other weight. If it increases, another must decrease,
+since an actual proper five-colouring of the rim evaluates the empty
+column to one and all others nonnegatively. Move until a weight first
+vanishes and repeat.
+
+For $r\le q$ independent columns, restrict to $r$ coordinates giving
+an invertible minor and clear its determinant by Cramer's rule:
+\[
+              aF(5)=b\one+\sum_{i=1}^{r-1} b_iT_i(5),
+          \qquad a,b,b_i\in\mathbb Z_{>0}.
+\]
+Here $a$ and each $b_i$ are absolute determinants containing the
+unit empty column. A determinant is bounded by the product of
+the column one-norms by expansion over permutations. Thus
+$a,b_i\le (40^L)^{r-1}$.
+The empty column is constant and its coefficient is at least one.
+
+At $5-t$ the error in the cleared identity consequently has
+one-norm at most
+\[
+             t q\,64^L(40^L)^{q-1}.
+\]
+To see explicitly why equality at the endpoint is allowed, glue in
+the exterior and let $S>0$ be its value with the empty filling.
+As in Lemma~\ref{lem:spend}, each forest indicator has value between
+$0$ and $S$, since both the forest and its complement have nonnegative
+value by induction. Thus an error of one-norm at most $1/2$ costs
+at most $S/2$. The empty coefficient is a positive integer, so we
+retain at least $S/2>0$ in the cleared identity. The same error
+bound keeps every small triangulation positive since its value at
+five is an integer at least one.
+
+\subsection{Substitution and rounding}
+
+We have proved that the width $1/(2q\,64^L(40^L)^{q-1})$ suffices.
+Use $64\le40^2$ and
+\[
+ (q+1)L=(4z+1)(N+3)\le (N/2)\,9z
+\]
+since $z\ge10$ and $N\ge100$. This gives the sufficient denominator
+$2q\,40^{NR/2}$. We enlarge the prefactor from $2q$ to $5(N+4)R$
+to give the same formula as the formal theorem, using $2q=8z<R$.
+Thus, with $N=(18\cdot641)^2=133125444$
+and $K=189\cdot641=121149$, we can in particular take
+\[
+ \epsilon_*=\frac{1}{5(N+4)R\,40^{NR/2}}
+   =\frac{1}{665627240\cdot3^{121148}\cdot40^{66562722\cdot3^{121148}}}.
+\]
+To compare with the first page, $3^{121148}<10^{60574}$
+because $3^2<10$. As $40<10^2$, the base-ten logarithm of the
+denominator is less than
+$9+60574+10^9\cdot10^{60574}<10^{100000}$.
+Hence $\epsilon_*>10^{-10^{10^5}}$, as claimed.
+
+\appendix
+\section{Checking the flat replacement}\label{sec:cert}
+
+We give the data for Proposition~\ref{prop:flat} so that the
+computation can be reproduced independently. Number the eight-cycle
+as in Section~\ref{sec:flat}. The centres are adjacent. One sees
+$2,3,4,5,6$ and the other sees $6,7,0,1,2$. Call the exterior positions
+terminals. Starting at vertex 0, the exterior arcs have lengths $3,3,2,3,3,3,2,3$ in terminals.
+Successive arcs share their end terminal. Start numbering the
+fourteen terminals at the beginning of arc 0.
+
+The file \texttt{flat-d2834.json.gz} supplies 25,399 terms.
+Each has a nonnegative integer numerator, a possibly empty list
+of spokes to one new vertex and chords labelled 1 for equality
+or 0 for inequality. An empty spoke list means no new vertex.
+Each term can be drawn with at most one interior vertex. Indeed,
+the chords do not cross and none separates two spokes. The faces of a polygon dissection form a tree
+under adjacency across chords. The faces incident to any one
+spoke endpoint form a subtree. Two such subtrees can be disjoint
+only if some chord separates the endpoints. Pairwise intersecting
+subtrees of a tree have a common vertex, giving the required face.
+
+For each term take the four images under
+$i\mapsto i,i+7,2-i,9-i$ modulo fourteen. These rotations and
+reflections preserve admissibility. Give each image its numerator
+divided by $4\cdot10^{11}$. Write $Z$ for the sum at five and
+$V$ for the original wheel vector at five. In
+$V-Z=\sum_p c_p E_p$ let $0$ denote the partition into singletons.
+The exact calculation gives
+\[
+ 4\cdot10^{11}c_0=4000000004,\qquad
+ 4\cdot10^{11}\left(c_0-\sum_{p\ne0}\max(0,-c_p)\right)=3999961748 .
+\]
+Thus after paying for all negative coordinates by complements
+we have a positive reserve. Every replacement uses at most one
+interior vertex.
+
+The standalone checker generates the 30,537 proper noncrossing
+partitions by rejecting crossing arcs at insertion. On each
+corresponding pattern it expands all $2^{19}$ subsets of internal
+edges, identifying the ends of every selected edge and using
+the sign given by the parity of the subset size. A component
+contributes five minus the number of distinct terminal names
+on its spokes. The checker subtracts the supplied terms and their
+images and inverts the triangular matrix of Lemma~\ref{lem:basis}.
+The source bounds the integer ranges. With Python 3 and a C++20
+compiler supporting 128-bit integers, run
+\begin{verbatim}
+g++ -O3 -std=c++20 audit_flat.cpp -o audit_flat
+python3 export_flat.py | ./audit_flat
+\end{verbatim}
+The expected output is
+\begin{verbatim}
+30537 words, reserve 3999961748/400000000000
+\end{verbatim}
+The SHA-256 digest of the compressed data is
+\par{\footnotesize\texttt{007fe0c1efe9c2afd55d0c5d445b42a7f426d683e8ac3314fa4a8d42240ee337}.}\par
+The Lean proof separately verifies the expansion, coverage of
+all boundary patterns, admissibility of the tests and the residual
+identity. It does not assume the output of the standalone checker.
+
+\clearpage
+\section{Where to find the proofs in Lean}\label{sec:lean}
+
+\href{https://palomar-registry.org/}{\textbf{Palomar}}
+\texttt{[ID pending]}. Start with the
+\href{https://github.com/kim-em/five-minus-epsilon/blob/main/lean/FiveMinus/Challenge.lean}{Comparator challenge file}.
+It uses Mathlib's \texttt{SimpleGraph} and
+\href{https://github.com/TauCetiProject/TauCeti/blob/main-2026-12-21/TauCeti/Combinatorics/SimpleGraph/Coloring/ChromaticPolynomial/Basic.lean}{Tau Ceti's \texttt{SimpleGraph.chromaticPolynomial}}.
+The proof is deliberately
+left blank in this file.
+
+What does a verified Palomar entry tell you? Palomar checks that the
+challenge compiles. Comparator checks that the
+\href{https://github.com/kim-em/five-minus-epsilon/blob/main/lean/FiveMinus/Solution.lean}{solution}
+proves exactly the same statement, allowing only the standard Lean
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Once that check has passed, all you need to check yourself is that
+the statement means what you think it does.
+
+The one local definition is \texttt{IsPlanar}. It asks for distinct
+vertex positions in $\mathbb R^2$ and simple arcs for the edges.
+Reversing an edge reverses its arc. The interior of each arc avoids
+the vertices and the interiors of all other edges.
+
+Tau Ceti defines the chromatic polynomial by inclusion--exclusion.
+The value at $n$ counts proper $n$-colourings, by
+\texttt{SimpleGraph.\allowbreak eval\_chromaticPolynomial}.
+
+\subsection*{Following the argument in Lean}
+
+The names below omit the prefix \texttt{FiveMinus.} The left column
+links back to the paper. Some rows give the ingredients of a proof
+spread across several declarations. For instance, in
+Lemma~\ref{lem:critical}, \texttt{all\_larger} runs the induction on the
+number of edges and \texttt{localStep\_of\_flat} proves the induction
+step using the flat replacement.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}l l p{.61\linewidth}@{}}
+\toprule
+Ref. & Result & Lean declarations\\
+\midrule
+\endhead
+\input{results.tex}
+\end{longtable}
+\endgroup
+
+Lean formulates some intermediate results just for the discs that
+arise in the proof. In Lemma~\ref{lem:critical} the induction carries
+an exterior drawing and the size bound $4(k+m)\le3L$. Indeed, for the
+disc supplied by Section~\ref{sec:separator},
+$4(k+m)=2(n+k+2)\le2(N+K+2)\le3L$. Taking a subgraph, passing
+to a subdisc or identifying vertices preserves the vertex bound.
+In Proposition~\ref{prop:flat} the formal argument applies the identity
+directly to a critical witness.
+
+For the common width in Proposition~\ref{prop:finite}, Lean takes
+a minimum over finite lists encoding the boundary expansions.
+For \eqref{eq:contacts} it counts excess contacts beyond two at all
+interior vertices, including those of degree greater than five.
+The variation estimate in \eqref{eq:norms} is applied after gluing
+the exterior. The accompanying \texttt{PROOF.md} links the steps to
+their source files. Running \texttt{lake env lean Audit.lean} checks
+the names above and prints the axioms used by the final theorems and
+the certificate identities.
+
+\begin{thebibliography}{9}
+\bibitem{BL} G.~D. Birkhoff and D.~C. Lewis,
+\emph{Chromatic polynomials}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{60}
+(1946), 355--451.
+\bibitem{FK} P.~Fendley and V.~Krushkal,
+\href{https://arxiv.org/abs/0806.3484}{\emph{Link invariants, the chromatic polynomial and the Potts model}},
+especially Sections 3 and 6.
+\bibitem{Inoue} Y.~Inoue, K.~Kawarabayashi, A.~Miyashita, B.~Mohar,
+C.~Thomassen and M.~Thorup,
+\href{https://arxiv.org/abs/2603.24880}{\emph{The Four Color Theorem with Linearly Many Reducible Configurations and Near-Linear Time Coloring}}.
+\bibitem{Miller} G.~L. Miller,
+\href{https://www.cs.cmu.edu/~glmiller/Publications/Papers/millerSimple86.pdf}{\emph{Finding small simple cycle separators for 2-connected planar graphs}},
+J.\ Comput.\ System Sci.\ \textbf{32} (1986), 265--279.
+\bibitem{Talk} K.~Morrison,
+\href{https://tqft.net/math/2013-12-09-The-x-colour-theorems.pdf}{\emph{The $x$-colour theorems}},
+seminar notes, Representation Theory at the Beach, 9 December 2013.
+\bibitem{Royle} G.~F. Royle,
+\href{https://arxiv.org/abs/math/0511304}{\emph{Planar triangulations with real chromatic roots arbitrarily close to four}}.
+\bibitem{Survey} G.~F. Royle,
+\href{https://doi.org/10.1017/CBO9781107325975.010}{\emph{Recent results on chromatic and flow roots of graphs and matroids}},
+Surveys in Combinatorics 2009, 289--327.
+\bibitem{Snyder} N.~Snyder,
+\href{https://sbseminar.wordpress.com/2009/10/07/how-to-almost-prove-the-4-color-theorem/}{\emph{How to almost prove the 4-color theorem}},
+Secret Blogging Seminar, 7 October 2009. See Greg Kuperberg's comment in the discussion.
+\end{thebibliography}
+\end{document}

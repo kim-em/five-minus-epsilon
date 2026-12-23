@@ -1,0 +1,23 @@
+thm:main|The theorem|chromaticPolynomial_pos
+lem:basis|Boundary expansion|Filling.inclusion Filling.word_count onPattern_injective
+lem:glue|Gluing|Outside.Forests.chrom_eq RimExterior.Annulus.restrict
+eq:repeat|First repetition|repetition
+def:reserve|Reserve|HasReserve
+lem:spend|Spending the reserve|Qualitative.Template.eventually_small Patch.exists_qualitativeWidth
+prop:finite|Finite unavoidability|qualitative_of_unavoidable
+prop:area|Linear area bound|Area.area_le_of_no_bounded_reserve
+def:critical|Criticality|TestFamily.Critical
+lem:extract|Extraction|TestFamily.extract Decomposition.extraction
+lem:inherit|Inheritance|TestFamily.Critical.restrict PlaneMap.RotationSystem.Disc.Critical.cut
+eq:potential|Face weights|PlaneMap.RotationSystem.Disc.deficiency_eq Area.CriticalSkeleton.order_add_weight_le
+eq:add|Additivity|PlaneMap.RotationSystem.Retained.Facial.filling_score
+lem:critical|Critical area bound|PlaneMap.RotationSystem.all_larger localStep_of_flat
+lem:four|Four fives|four_fives_obstruction PlaneMap.RotationSystem.Chart.noFourFives
+lem:split|Splitting|Split.Configuration.restrictions
+eq:split|Restoring the path|Split.Configuration.score_eq
+eq:budget|Degree identity|Discharge.degree_identity
+eq:saving|Savings|Discharge.LinkEmbedding.charge320 Discharge.DiscCounts.area320
+eq:contacts|Contact count|Discharge.DiscCounts.contact_budget
+prop:flat|Flat replacement|Certificate.concrete_partition_identity FlatHole.excluded
+eq:norms|Mass and variation|Word.columnMass_le expansion_variation
+sec:width|Explicit width|exactWidth_formula headline_le_exact exact_interval
